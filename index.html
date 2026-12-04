@@ -87,22 +87,10 @@
   .hero-cta{display:flex;gap:14px;flex-wrap:wrap}
   .hero-img{border-radius:28px;aspect-ratio:1/1.02;position:relative;overflow:hidden;box-shadow:0 40px 80px -40px rgba(10,20,40,.7);
     background:linear-gradient(160deg,#dbe8f7 0%,#b9cfe9 55%,#9db9dc 100%)}
-  .hero-img::before{content:"";position:absolute;inset:0;background:
-      radial-gradient(60% 40% at 80% 10%, rgba(255,255,255,.8), transparent 70%),
-      radial-gradient(50% 50% at 10% 100%, rgba(74,101,133,.35), transparent 70%)}
-  .desk-paper{position:absolute;left:12%;top:14%;width:62%;aspect-ratio:1/1.32;background:#fff;border-radius:6px;transform:rotate(-7deg);
-    box-shadow:0 2px 4px rgba(10,20,40,.08),0 30px 60px -20px rgba(10,20,40,.45);padding:7% 7%}
-  .desk-paper .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:9%}
-  .desk-paper .hd i{display:block;height:10px;width:34%;border-radius:4px;background:#c9d6e6}
-  .desk-paper .hd s{display:block;width:16%;aspect-ratio:1;border-radius:50%;border:2px solid #b4c6dc}
-  .desk-paper .t{font-weight:800;font-size:clamp(12px,1.3vw,17px);color:var(--ink);margin-bottom:6%}
-  .desk-paper u{display:block;height:7px;border-radius:4px;background:#e6edf5;margin:4.2% 0;text-decoration:none}
-  .desk-paper .sg{position:absolute;left:7%;right:7%;bottom:9%}
-  .desk-paper .sg svg{width:62%;height:auto}
-  .desk-paper .sg em{display:block;border-top:1.5px solid #c6d3e3;margin-top:2px;padding-top:6px;font-style:normal;font-size:clamp(9px,.85vw,12px);font-weight:700;color:var(--muted)}
-  #sigpath{stroke-dasharray:440;stroke-dashoffset:440;animation:draw 1.8s .6s var(--ease) forwards}
-  @keyframes draw{to{stroke-dashoffset:0}}
-  .stamp{position:absolute;right:9%;bottom:16%;background:var(--navy);color:#fff;border-radius:18px;padding:16px 18px;width:46%;
+  .hero-img .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 40%;transform:scale(1.06);animation:settle 2.4s var(--ease) forwards}
+  @keyframes settle{to{transform:scale(1)}}
+  .hero-img::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(22,35,58,.35));pointer-events:none}
+  .stamp{position:absolute;left:6%;bottom:6%;z-index:1;max-width:250px;background:var(--navy);color:#fff;border-radius:18px;padding:16px 18px;width:46%;
     box-shadow:0 30px 60px -24px rgba(10,20,40,.7);transform:rotate(3deg);opacity:0;animation:rise .9s 2.2s var(--ease) forwards}
   .stamp small{display:block;font-size:clamp(10px,.85vw,12px);font-weight:700;color:var(--on-dark-2);margin-bottom:10px}
   .stamp .dots{display:flex;gap:7px;margin-bottom:12px}
@@ -117,12 +105,24 @@
   .stat span{display:block;margin-top:12px;font-size:17px;color:var(--on-dark-2);font-weight:500}
 
   /* ---------- section: realtime ---------- */
+  .meet{background:linear-gradient(180deg,#fff 0%,var(--pale-2) 45%,#fff 100%)}
+  .collage{position:relative;padding:0 0 18% 0}
+  .collage img{display:block;border-radius:28px;object-fit:cover;box-shadow:0 40px 80px -40px rgba(10,20,40,.55)}
+  .collage .big{width:88%;aspect-ratio:4/3.4;object-position:60% 50%}
+  .collage .small{position:absolute;right:0;bottom:0;width:52%;aspect-ratio:4/3;border:8px solid #fff;border-radius:24px;object-position:70% 60%}
+  .ticks{list-style:none;margin-top:28px;display:grid;gap:14px}
+  .ticks li{display:flex;align-items:center;gap:12px;font-weight:600;font-size:17px}
+  .ticks svg{width:22px;height:22px;flex:none;color:var(--slate);background:var(--pale);border-radius:50%;padding:4px}
   .sec{padding:130px 0}
   .h2{font-size:clamp(34px,4.2vw,56px);font-weight:700;letter-spacing:-.025em;line-height:1.08}
   .lead{font-size:clamp(17px,1.5vw,19px);color:var(--muted);line-height:1.7;margin-top:22px;max-width:36em}
   .split{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
   .split .btn{margin-top:36px}
   .live{border-radius:28px;padding:40px;position:relative;overflow:hidden}
+  .live.photo{padding:48% 28px 28px;background:#cfdcea}
+  .live .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% 20%}
+  .live.photo::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,transparent 35%,rgba(22,35,58,.55))}
+  .live.photo .live-card{position:relative;z-index:2;max-width:420px}
   .live-card{background:#fff;border-radius:20px;padding:26px;box-shadow:0 30px 70px -30px rgba(10,20,40,.55)}
   .live-card h4{display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:800;margin-bottom:18px}
   .live-card h4 span{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:#1c7a4a}
@@ -172,7 +172,10 @@
   @keyframes spin{to{transform:translateX(-50%) rotate(360deg)}}
   .c-c b{position:relative;font-size:clamp(24px,2.2vw,34px);font-weight:800;line-height:1.15}
   .c-c span{position:relative;color:var(--on-dark-2);font-size:15px;margin-top:6px}
-  .c-d{grid-column:1;grid-row:2/4;color:#fff;padding:52px 44px;display:flex;flex-direction:column}
+  .c-d{grid-column:1;grid-row:2/4;color:#fff;padding:52px 44px;display:flex;flex-direction:column;background:var(--navy)}
+  .c-d .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 50%}
+  .c-d::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(22,35,58,.9) 0%,rgba(22,35,58,.5) 26%,rgba(22,35,58,.08) 42%,rgba(22,35,58,.55) 54%,rgba(22,35,58,.94) 66%,rgba(22,35,58,.97) 100%)}
+  .c-d h3,.c-d p{position:relative;z-index:2}
   .c-d h3{font-size:clamp(32px,3vw,46px);font-weight:700;letter-spacing:-.02em;line-height:1.12}
   .c-d p{color:var(--on-dark);font-size:clamp(15px,1.15vw,17px);line-height:1.6;margin-top:auto}
   .c-d p + p{margin-top:22px}
@@ -287,7 +290,7 @@
 
   @media (prefers-reduced-motion:reduce){
     *{animation:none!important;transition:none!important}
-    #sigpath{stroke-dashoffset:0}.stamp{opacity:1}
+    .stamp{opacity:1}.hero-img .ph{transform:none}
     .js .rv,.js .row .num{opacity:1;transform:none}
   }
   @media(max-width:1060px){
@@ -303,6 +306,9 @@
     .burger{display:block}
     .hero-grid,.split,.calc,.ftop{grid-template-columns:1fr;gap:48px}
     .hero{border-radius:0 0 48px 48px}
+    .hero-img{aspect-ratio:4/3.6}
+    .live.photo{padding-top:62%}
+    .collage{order:2}
     .steps{border-radius:0 0 48px 48px}
     .stats{grid-template-columns:1fr;margin-top:48px;padding-bottom:30px}
     .stat + .stat{padding-left:0;border-left:none;border-top:1px solid rgba(255,255,255,.2)}
@@ -375,17 +381,8 @@
           <a class="btn btn-ghost" href="#jak">Jak to funguje</a>
         </div>
       </div>
-      <div class="hero-img" role="img" aria-label="Smlouva s elektronickým podpisem a potvrzením PINem">
-        <div class="desk-paper">
-          <div class="hd"><i></i><s></s></div>
-          <div class="t">Smlouva o dílo</div>
-          <u style="width:96%"></u><u style="width:88%"></u><u style="width:92%"></u><u style="width:64%"></u>
-          <u style="width:90%;margin-top:9%"></u><u style="width:80%"></u><u style="width:52%"></u>
-          <div class="sg">
-            <svg viewBox="0 0 150 52" fill="none"><path id="sigpath" d="M6 38c8-1 12-26 19-26 6 0 1 25 9 25 7 0 8-29 16-29 6 0 3 22 10 22 6 0 7-12 13-12 5 0 5 9 11 9 6 0 9-7 15-7 5 0 6 5 12 4M30 44c22-3 58-4 98-6" stroke="#22344f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <em>Jan Novák · podepsáno elektronicky</em>
-          </div>
-        </div>
+      <div class="hero-img" role="img" aria-label="Žena potvrzuje podpis smlouvy SMS kódem a PINem na telefonu">
+        <img src="img/hero-podpis.jpg" alt="" class="ph" fetchpriority="high" width="1448" height="1086">
         <div class="stamp">
           <small>Potvrzení PINem</small>
           <div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -409,7 +406,8 @@
       <p class="lead">Každá smlouva má svůj přehled. Uvidíte, kdo dokument otevřel, kdo se ověřil SMS kódem a kdo už podepsal. Ostatním pošlete připomínku jedním kliknutím.</p>
       <a class="btn btn-accent" href="app.html">Vyzkoušet zdarma</a>
     </div>
-    <div class="live mottled rv">
+    <div class="live photo rv">
+      <img src="img/muz-telefon.jpg" alt="" class="bg" loading="lazy">
       <div class="live-card">
         <h4>Smlouva o dílo <span><i></i>Živě</span></h4>
         <div class="who"><span class="av" style="background:#dbe8ff;color:#1b45a0">JN</span><div><b>Jan Novák</b><small>Ověřeno SMS · 10:06</small></div><span class="tag ok">Podepsáno</span></div>
@@ -457,7 +455,8 @@
       <b>Platné v celé EU</b><span>Podle nařízení eIDAS</span>
     </div>
 
-    <div class="card c-d mottled rv">
+    <div class="card c-d rv">
+      <img src="img/stul-smlouva.jpg" alt="" class="bg" loading="lazy">
       <h3>Právně platný podpis bez papíru</h3>
       <p>Každý podepisující se prokáže SMS kódem a podpis potvrdí svým PINem.</p>
       <p>Nejde o naskenovaný obrázek podpisu, ale o záznam s časovým razítkem, který prokáže, kdo a kdy podepsal.</p>
@@ -529,6 +528,26 @@
       </div>
       <a class="btn btn-accent" href="app.html">Začít podepisovat</a>
       <p class="note" id="calcNote">Výpočet je orientační: 85 Kč a 25 minut na jednu papírovou smlouvu.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MEETING ================= -->
+<section class="sec meet">
+  <div class="wrap split">
+    <div class="collage rv">
+      <img src="img/schuzka.jpg" alt="Dva lidé u stolu podepisují smlouvu, muž ji potvrzuje na svém telefonu" class="big" loading="lazy">
+      <img src="img/sms-pin.jpg" alt="Notebook se smlouvou a dva telefony se SMS kódem a zadáním PINu" class="small" loading="lazy">
+    </div>
+    <div class="rv">
+      <h2 class="h2">Podepisujte i&nbsp;přímo na schůzce</h2>
+      <p class="lead">Smlouvu otevřete na notebooku, klient ji potvrdí na vlastním telefonu. SMS kód a PIN zná jen on, takže podpis je jeho, i když sedíte u jednoho stolu.</p>
+      <ul class="ticks">
+        <li><svg><use href="#check"/></svg>Bez tisku a skenování</li>
+        <li><svg><use href="#check"/></svg>Kopie odchází všem stranám e-mailem</li>
+        <li><svg><use href="#check"/></svg>Funguje na každém telefonu, bez aplikace</li>
+      </ul>
+      <a class="btn btn-accent" href="app.html">Vyzkoušet zdarma</a>
     </div>
   </div>
 </section>
