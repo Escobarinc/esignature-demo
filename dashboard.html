@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Dokumenty – eSignature</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --ink:#161816; --ink2:#2b332f; --muted:#4b6358; --soft:#6f8379;
+    --green:#2f5d47; --green-h:#1f4a33; --sage:#4d7667; --deep:#243630; --deep2:#2f4a3f;
+    --mint:#6dffaf; --mint-soft:#c5f5e3; --mint-tint:#e9f8f0;
+    --bg:#eef3f1; --paper:#fff; --line:#dbe4df; --line2:#e9efec; --hover:#f5f9f7;
+    --on-dark:#eaf4ef; --on-dark2:#a9c3b7;
+    --amber:#b7791f; --amber-bg:#fbf1de; --blue:#3c5a99; --blue-bg:#e6ecf8; --gray-bg:#eef1ef;
+    --error:#b3261e;
+    --pill:999px;
+    --sh-1:0 1px 2px rgba(22,40,32,.05),0 3px 10px -4px rgba(22,40,32,.08);
+    --sh-3:0 10px 30px -8px rgba(12,30,22,.25),0 40px 90px -30px rgba(12,30,22,.45);
+    --ease:cubic-bezier(.16,1,.3,1);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scrollbar-color:#a9bdb3 var(--bg)}
+  ::selection{background:var(--mint);color:#0f2219}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:#b3c5bc;border-radius:10px;border:3px solid var(--bg)}
+  body{font-family:'Raleway',ui-sans-serif,system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;
+    font-variant-numeric:lining-nums;line-height:1.5;caret-color:var(--green)}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+  :focus-visible{outline:3px solid var(--green);outline-offset:2px;border-radius:8px}
+  svg{display:block;flex:none}
+  .ic{width:18px;height:18px}
+
+  /* ---------- layout ---------- */
+  .shell{display:grid;grid-template-columns:256px 1fr;min-height:100vh}
+  aside.nav{background:var(--deep);color:var(--on-dark);display:flex;flex-direction:column;padding:22px 16px;position:sticky;top:0;height:100vh}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.02em;padding:4px 8px 24px}
+  .brand .mark{width:34px;height:34px;border-radius:10px;background:var(--mint);display:grid;place-items:center;color:#173a2a}
+  .brand .mark svg{width:20px;height:20px}
+  .brand b{color:var(--mint);font-weight:800}
+  .new{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:var(--mint);color:#0f2a1d;font-weight:800;font-size:14.5px;
+    border-radius:var(--pill);padding:12px;transition:background .2s,transform .2s var(--ease)}
+  .new:hover{background:#5cf5a2;transform:translateY(-1px)}
+  .menu{list-style:none;margin-top:22px;display:flex;flex-direction:column;gap:2px}
+  .menu button{width:100%;display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;font-weight:600;font-size:14.5px;color:var(--on-dark2);transition:background .15s,color .15s}
+  .menu button:hover{background:rgba(255,255,255,.06);color:#fff}
+  .menu button[aria-current="page"]{background:rgba(109,255,175,.12);color:#fff}
+  .menu button[aria-current="page"] svg{color:var(--mint)}
+  .menu .cnt{margin-left:auto;font-size:12px;font-weight:800;background:var(--mint);color:#0f2a1d;border-radius:var(--pill);padding:1px 8px;font-variant-numeric:tabular-nums}
+  .me{margin-top:auto;display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;background:rgba(255,255,255,.05)}
+  .me .av{width:36px;height:36px}
+  .me b{display:block;font-size:13.5px;font-weight:700;line-height:1.2;color:#fff}
+  .me small{font-size:12px;color:var(--on-dark2);display:block;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .me a{margin-left:auto;color:var(--on-dark2);padding:6px;border-radius:8px}
+  .me a:hover{color:#fff;background:rgba(255,255,255,.08)}
+
+  main{padding:30px 40px 60px;min-width:0}
+  .top{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+  .top h1{font-size:30px;font-weight:800;letter-spacing:-.025em;line-height:1.15}
+  .top p{color:var(--muted);font-size:15px;margin-top:4px}
+  .search{position:relative;width:min(340px,100%)}
+  .search svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--soft);width:18px;height:18px}
+  .search input{width:100%;font:inherit;font-size:14.5px;border:1.5px solid var(--line);background:var(--paper);border-radius:var(--pill);padding:11px 16px 11px 42px;transition:border-color .2s,box-shadow .2s}
+  .search input::placeholder{color:#8a9c93}
+  .search input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 4px rgba(47,93,71,.12)}
+
+  /* tabs */
+  .tabs{display:flex;gap:6px;margin:28px 0 18px;border-bottom:1px solid var(--line);overflow-x:auto}
+  .tab{display:flex;align-items:center;gap:8px;padding:12px 6px;margin-right:18px;font-weight:700;font-size:14.5px;color:var(--soft);border-bottom:2.5px solid transparent;margin-bottom:-1px;white-space:nowrap;transition:color .15s}
+  .tab:hover{color:var(--ink)}
+  .tab[aria-selected="true"]{color:var(--ink);border-color:var(--green)}
+  .tab .n{font-size:12px;font-weight:800;background:var(--gray-bg);color:var(--muted);border-radius:var(--pill);padding:1px 8px;font-variant-numeric:tabular-nums}
+  .tab[aria-selected="true"] .n{background:var(--mint-soft);color:var(--green-h)}
+
+  /* table */
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:20px;box-shadow:var(--sh-1);overflow:hidden}
+  table{width:100%;border-collapse:collapse;font-size:14.5px}
+  thead th{text-align:left;font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--soft);padding:14px 18px;background:#f8fbf9;border-bottom:1px solid var(--line2)}
+  tbody tr{border-bottom:1px solid var(--line2);cursor:pointer;transition:background .12s}
+  tbody tr:last-child{border-bottom:none}
+  tbody tr:hover{background:var(--hover)}
+  td{padding:15px 18px;vertical-align:middle}
+  .docc{display:flex;align-items:center;gap:13px;min-width:0}
+  .fi{width:38px;height:44px;border-radius:9px;background:var(--mint-tint);color:var(--green);display:grid;place-items:center;flex:none;font-size:9.5px;font-weight:800;letter-spacing:.02em}
+  .docc b{display:block;font-weight:700;line-height:1.3}
+  .docc small{color:var(--soft);font-size:12.5px;font-weight:500}
+  .stack{display:flex;align-items:center}
+  .stack .av{width:30px;height:30px;font-size:11px;border:2px solid #fff;margin-left:-8px;position:relative}
+  .stack .av:first-child{margin-left:0}
+  .stack .av.ok::after{content:"";position:absolute;right:-3px;bottom:-3px;width:12px;height:12px;border-radius:50%;background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/8px no-repeat;border:2px solid #fff}
+  .stack span.t{margin-left:10px;font-size:12.5px;color:var(--soft);font-weight:600;font-variant-numeric:tabular-nums}
+  .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;flex:none}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;border-radius:var(--pill);padding:4px 11px;white-space:nowrap}
+  .pill i{width:7px;height:7px;border-radius:50%;background:currentColor}
+  .p-me{background:var(--amber-bg);color:var(--amber)}
+  .p-others{background:var(--blue-bg);color:var(--blue)}
+  .p-done{background:var(--mint-soft);color:var(--green-h)}
+  .p-draft{background:var(--gray-bg);color:var(--muted)}
+  .when{color:var(--soft);font-size:13.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .act{text-align:right;white-space:nowrap}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:14px;border-radius:var(--pill);padding:9px 18px;transition:background .18s,border-color .18s,color .18s,transform .18s var(--ease),opacity .18s}
+  .btn:disabled{opacity:.42;cursor:not-allowed;transform:none!important}
+  .b-dark{background:var(--green);color:#fff}
+  .b-dark:hover:not(:disabled){background:var(--green-h)}
+  .b-line{border:1.5px solid var(--line);color:var(--ink2);background:#fff}
+  .b-line:hover:not(:disabled){border-color:var(--green);color:var(--green)}
+  .b-mint{background:var(--mint);color:#0f2a1d}
+  .b-mint:hover:not(:disabled){background:#5cf5a2}
+  .b-lg{padding:14px 26px;font-size:15px}
+  .empty{padding:70px 24px;text-align:center}
+  .empty .ill{width:64px;height:64px;border-radius:20px;background:var(--mint-tint);color:var(--green);display:grid;place-items:center;margin:0 auto 18px}
+  .empty .ill svg{width:30px;height:30px}
+  .empty h3{font-size:18px;font-weight:800}
+  .empty p{color:var(--muted);margin:6px auto 20px;max-width:40ch}
+
+  /* ---------- drawer / sheet ---------- */
+  .scrim{position:fixed;inset:0;background:rgba(16,28,22,.42);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .3s;z-index:40}
+  .scrim.on{opacity:1;pointer-events:auto}
+  .panel{position:fixed;top:0;right:0;height:100%;width:min(460px,100%);background:var(--paper);z-index:50;box-shadow:var(--sh-3);
+    transform:translateX(104%);visibility:hidden;transition:transform .45s var(--ease),visibility 0s .45s;display:flex;flex-direction:column}
+  .panel.wide{width:min(1020px,100%)}
+  .panel.on{transform:none;visibility:visible;transition:transform .45s var(--ease)}
+  .ph{display:flex;align-items:center;gap:12px;padding:20px 24px;border-bottom:1px solid var(--line2)}
+  .ph h2{font-size:18px;font-weight:800;letter-spacing:-.01em;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .x{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:var(--soft)}
+  .x:hover{background:var(--hover);color:var(--ink)}
+  .pb{flex:1;overflow:auto;padding:24px}
+  .pf{padding:18px 24px;border-top:1px solid var(--line2);display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+  .sec-t{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);margin:26px 0 12px}
+  .sec-t:first-child{margin-top:0}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;font-size:14px}
+  .kv dt{color:var(--soft);font-weight:600}
+  .kv dd{font-weight:700}
+  .signer{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line2)}
+  .signer:last-child{border-bottom:none}
+  .signer .o{width:22px;height:22px;border-radius:50%;background:var(--gray-bg);color:var(--soft);font-size:11px;font-weight:800;display:grid;place-items:center}
+  .signer b{display:block;font-size:14px;font-weight:700}
+  .signer small{color:var(--soft);font-size:12.5px}
+  .signer .pill{margin-left:auto}
+  .tl{list-style:none;position:relative;padding-left:24px}
+  .tl::before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:2px;background:var(--line2)}
+  .tl li{position:relative;padding-bottom:16px;font-size:14px}
+  .tl li::before{content:"";position:absolute;left:-24px;top:4px;width:14px;height:14px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px var(--mint-tint)}
+  .tl b{display:block;font-weight:700}
+  .tl span{color:var(--soft);font-size:12.5px;font-variant-numeric:tabular-nums}
+
+  /* sign sheet */
+  .sign-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);height:100%}
+  .preview{background:#e8efeb;padding:28px;overflow:auto}
+  .paper{background:#fff;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 12px 30px -12px rgba(22,40,32,.25);padding:44px 46px;max-width:560px;margin:0 auto;font-size:12.5px;line-height:1.7;color:#333d38}
+  .paper h3{font-size:19px;color:var(--ink);font-weight:800;margin-bottom:2px}
+  .paper .no{color:var(--soft);font-size:11.5px;font-weight:600;margin-bottom:18px}
+  .paper p{margin-bottom:10px}
+  .paper .sl{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:28px}
+  .paper .sl small{display:block;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin-bottom:4px}
+  .paper .sl .f{height:62px;border-bottom:1.5px solid #c9d6cf;display:flex;align-items:flex-end}
+  .paper .sl .f img{max-height:58px;max-width:100%}
+  .paper .sl .f.target{border:1.5px dashed var(--green);border-radius:10px;background:var(--mint-tint);justify-content:center;align-items:center;font-size:11.5px;font-weight:700;color:var(--green)}
+  .paper .sl b{display:block;font-size:11.5px;margin-top:5px;color:var(--ink)}
+  .work{padding:28px;display:flex;flex-direction:column;overflow:auto}
+  .steps{display:flex;gap:8px;margin-bottom:22px}
+  .steps i{flex:1;height:4px;border-radius:3px;background:var(--line2);transition:background .3s}
+  .steps i.on{background:var(--green)}
+  .work h3{font-size:22px;font-weight:800;letter-spacing:-.015em}
+  .work > div > p.d{color:var(--muted);font-size:14.5px;margin:6px 0 20px}
+  .seg{display:inline-flex;background:var(--gray-bg);border-radius:var(--pill);padding:4px;margin-bottom:14px}
+  .seg button{padding:8px 16px;border-radius:var(--pill);font-weight:700;font-size:13.5px;color:var(--muted)}
+  .seg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:var(--sh-1)}
+  .pad{position:relative;border:1.5px solid var(--line);border-radius:18px;background:#fcfdfc;height:220px;touch-action:none;overflow:hidden}
+  .pad canvas{width:100%;height:100%;display:block;cursor:crosshair}
+  .pad .hint{position:absolute;inset:auto 0 46px 0;text-align:center;color:#9aaca3;font-size:13.5px;font-weight:600;pointer-events:none;transition:opacity .2s}
+  .pad .base{position:absolute;left:24px;right:24px;bottom:36px;border-bottom:1.5px dashed #cdd8d2;pointer-events:none}
+  .pad-tools{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13px;color:var(--soft)}
+  .link{font-weight:700;color:var(--green);text-decoration:underline;text-underline-offset:3px}
+  .typed{width:100%;font:inherit;font-size:15px;border:1.5px solid var(--line);border-radius:var(--pill);padding:13px 18px}
+  .typed:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 4px rgba(47,93,71,.12)}
+  .typed-prev{height:130px;border:1.5px solid var(--line);border-radius:18px;background:#fcfdfc;margin-top:12px;display:grid;place-items:center;
+    font-family:'Segoe Script','Brush Script MT','Snell Roundhand',cursive;font-size:38px;color:var(--green-h);padding:0 18px;overflow:hidden;white-space:nowrap}
+  .agree{display:flex;gap:10px;align-items:flex-start;margin:18px 0 6px;font-size:13.5px;color:var(--muted);cursor:pointer}
+  .agree input{width:18px;height:18px;accent-color:var(--green);margin-top:1px;flex:none}
+  .code{display:flex;gap:10px;margin:8px 0 6px}
+  .code input{width:50px;height:58px;text-align:center;font:inherit;font-size:24px;font-weight:800;border:1.5px solid var(--line);border-radius:14px;background:#fbfcfb;
+    -webkit-text-security:disc;transition:border-color .15s,box-shadow .15s}
+  .code input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 4px rgba(47,93,71,.12);background:#fff}
+  .code input.f{border-color:var(--green);background:#fff}
+  .code.shake{animation:shake .4s}
+  @keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+  .err{color:var(--error);font-size:13px;font-weight:600;min-height:20px;margin-top:4px}
+  .note{font-size:12.5px;color:var(--soft);background:var(--hover);border:1px dashed var(--line);border-radius:12px;padding:9px 12px;margin-top:10px}
+  .grow{flex:1}
+  .wf{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+  .done-ill{width:76px;height:76px;border-radius:50%;background:var(--mint-soft);display:grid;place-items:center;margin-bottom:18px;animation:pop .5s var(--ease)}
+  .done-ill svg{width:38px;height:38px;color:var(--green-h)}
+  @keyframes pop{from{transform:scale(.4);opacity:0}}
+
+  /* new document */
+  .dz{border:1.5px dashed #b9cbc2;border-radius:18px;padding:34px 20px;text-align:center;background:#fbfdfc;transition:border-color .2s,background .2s;cursor:pointer}
+  .dz.over,.dz:hover{border-color:var(--green);background:var(--mint-tint)}
+  .dz .ill{width:52px;height:52px;border-radius:16px;background:var(--mint-soft);color:var(--green);display:grid;place-items:center;margin:0 auto 12px}
+  .dz b{display:block;font-size:15px}
+  .dz small{color:var(--soft)}
+  .chosen{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:12px}
+  .chosen b{display:block;font-size:14px}
+  .chosen small{color:var(--soft);font-size:12.5px}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px 4px}
+  .field input{width:100%;font:inherit;font-size:14.5px;border:1.5px solid var(--line);border-radius:var(--pill);padding:11px 16px;background:#fff}
+  .field input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 4px rgba(47,93,71,.12)}
+  .field input.bad{border-color:var(--error)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .rcp{border:1px solid var(--line);border-radius:16px;padding:14px 14px 4px;margin-bottom:12px;position:relative}
+  .rcp .h{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;margin-bottom:10px}
+  .rcp .h .o{width:22px;height:22px;border-radius:50%;background:var(--mint-soft);color:var(--green-h);font-size:11px;display:grid;place-items:center}
+  .rcp .rm{margin-left:auto;color:var(--soft);font-size:12.5px;font-weight:700}
+  .rcp .rm:hover{color:var(--error)}
+
+  /* toast */
+  .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,30px);opacity:0;background:var(--deep);color:#fff;border-radius:16px;padding:13px 18px;
+    display:flex;align-items:center;gap:10px;font-weight:700;font-size:14.5px;box-shadow:var(--sh-3);z-index:80;transition:transform .4s var(--ease),opacity .3s;pointer-events:none}
+  .toast.on{transform:translate(-50%,0);opacity:1}
+  .toast svg{color:var(--mint);width:20px;height:20px}
+
+  /* mobile top */
+  .mtop{display:none}
+  @media(max-width:980px){
+    .shell{grid-template-columns:1fr}
+    aside.nav{display:none}
+    .mtop{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--deep);color:#fff;padding:12px 18px;position:sticky;top:0;z-index:30}
+    .mtop .brand{padding:0;font-size:17px}
+    .mtop .new{width:auto;padding:10px 16px;font-size:13.5px}
+    main{padding:24px 18px 60px}
+    thead{display:none}
+    table,tbody,tr,td{display:block;width:100%}
+    tbody tr{display:grid;grid-template-columns:1fr auto;gap:10px 12px;padding:16px}
+    td{padding:0}
+    td.c-doc{grid-column:1/-1}
+    td.c-when{display:none}
+    td.c-sig{grid-column:1}
+    td.c-st{grid-column:2;justify-self:end}
+    td.act{grid-column:1/-1;text-align:left}
+    .sign-grid{grid-template-columns:1fr;height:auto}
+    .preview{max-height:42vh}
+    .paper{padding:28px 24px}
+  }
+  @media(max-width:480px){
+    .code input{width:42px;height:52px}
+    .row2{grid-template-columns:1fr}
+    .top h1{font-size:25px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M3 17.5c3-.5 4-5 5.5-5s1 3.5 2.5 3.5 2.2-5.5 4-5.5c1.2 0 1.3 2 2.2 2 .8 0 1.3-1 2.3-1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 21h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity=".5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-docs" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 3v5h5M9 13h6M9 17h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-tpl" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="4" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4" y="13" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="13" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 19.5c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M16 5.3a3 3 0 0 1 0 5.6M18 14.8c1.4.7 2.3 2.4 2.6 4.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.8v2.4M12 18.8v2.4M21.2 12h-2.4M5.2 12H2.8M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7M18.5 18.5l-1.7-1.7M7.2 7.2 5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l4-4-4-4M14 12H4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4.2-4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 16v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16ZM10 20.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+</svg>
+
+<div class="mtop">
+  <a class="brand" href="index.html"><span class="mark"><svg><use href="#i-pen"/></svg></span><span>e<b>Signature</b></span></a>
+  <button class="new" data-new><svg class="ic"><use href="#i-plus"/></svg>Nový dokument</button>
+</div>
+
+<div class="shell">
+  <aside class="nav" aria-label="Aplikace">
+    <a class="brand" href="index.html"><span class="mark"><svg><use href="#i-pen"/></svg></span><span>e<b>Signature</b></span></a>
+    <button class="new" data-new><svg class="ic"><use href="#i-plus"/></svg>Nový dokument</button>
+    <ul class="menu">
+      <li><button aria-current="page"><svg class="ic"><use href="#i-docs"/></svg>Dokumenty<span class="cnt" id="navCount">0</span></button></li>
+      <li><button data-soon="Šablony"><svg class="ic"><use href="#i-tpl"/></svg>Šablony</button></li>
+      <li><button data-soon="Kontakty"><svg class="ic"><use href="#i-users"/></svg>Kontakty</button></li>
+      <li><button data-soon="Nastavení"><svg class="ic"><use href="#i-gear"/></svg>Nastavení</button></li>
+    </ul>
+    <div class="me">
+      <span class="av" id="meAv" style="background:var(--mint);color:#0f2a1d">JN</span>
+      <div style="min-width:0"><b id="meName">Jan Novák</b><small id="meMail">jan@example.cz</small></div>
+      <a href="index.html" id="logout" title="Odhlásit se" aria-label="Odhlásit se"><svg class="ic"><use href="#i-out"/></svg></a>
+    </div>
+  </aside>
+
+  <main>
+    <div class="top">
+      <div>
+        <h1 id="greet">Dobrý den</h1>
+        <p id="summary">&nbsp;</p>
+      </div>
+      <label class="search"><svg><use href="#i-search"/></svg><input id="q" type="search" placeholder="Hledat dokument nebo osobu" aria-label="Hledat"></label>
+    </div>
+
+    <div class="tabs" role="tablist" id="tabs"></div>
+
+    <div class="card" id="list"></div>
+  </main>
+</div>
+
+<div class="scrim" id="scrim"></div>
+
+<!-- detail drawer -->
+<section class="panel" id="detail" aria-modal="true" role="dialog" aria-labelledby="dTitle">
+  <div class="ph"><h2 id="dTitle">Dokument</h2><button class="x" data-close aria-label="Zavřít"><svg class="ic"><use href="#i-x"/></svg></button></div>
+  <div class="pb" id="dBody"></div>
+  <div class="pf" id="dFoot"></div>
+</section>
+
+<!-- sign sheet -->
+<section class="panel wide" id="sign" aria-modal="true" role="dialog" aria-labelledby="sTitle">
+  <div class="ph"><h2 id="sTitle">Podepsat dokument</h2><button class="x" data-close aria-label="Zavřít"><svg class="ic"><use href="#i-x"/></svg></button></div>
+  <div class="sign-grid" style="flex:1;min-height:0">
+    <div class="preview"><div class="paper" id="paper"></div></div>
+    <div class="work" id="work"></div>
+  </div>
+</section>
+
+<!-- new document sheet -->
+<section class="panel" id="newdoc" aria-modal="true" role="dialog" aria-labelledby="nTitle" style="width:min(560px,100%)">
+  <div class="ph"><h2 id="nTitle">Nový dokument</h2><button class="x" data-close aria-label="Zavřít"><svg class="ic"><use href="#i-x"/></svg></button></div>
+  <div class="pb" id="nBody"></div>
+  <div class="pf" id="nFoot"></div>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><svg><use href="#i-check"/></svg><span id="toastT"></span></div>
+
+<script>
+/* ================= data ================= */
+const COLORS=[['#c5f5e3','#1f4a33'],['#fbf1de','#8a5a12'],['#e6ecf8','#3c5a99'],['#f6e3e7','#8f3550'],['#ece6f7','#5b3f8f'],['#e3f1f4','#1f5e6b']];
+const KEY='esig-docs-v1';
+let USER={name:'Jan Novák',email:'jan@example.cz'};
+try{const u=JSON.parse(localStorage.getItem('esig-user')||'null');if(u&&u.name)USER=u;}catch(e){}
+const initials=n=>n.trim().split(/\s+/).map(s=>s[0]).slice(0,2).join('').toUpperCase();
+const colorFor=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))>>>0;return COLORS[h%COLORS.length];};
+const fmtNow=()=>{const d=new Date();return d.toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'});};
+
+function seed(){
+  const me=USER.name;
+  return [
+    {id:1,title:'Smlouva o dílo',sub:'Studio Malá s.r.o. · SOD-2026/114',pages:3,updated:'dnes 10:14',draft:false,
+      signers:[{name:'Petra Malá',email:'petra@studiomala.cz',st:'signed'},{name:me,me:true,st:'pending'}],
+      audit:[['Dokument vytvořen a odeslán','4. 12. 2026 · 10:02'],['Petra Malá ověřila telefon SMS kódem','10:12'],['Petra Malá podepsala a potvrdila PINem','10:14']]},
+    {id:2,title:'Dodatek č. 2 k nájemní smlouvě',sub:'Byty Lipová a.s.',pages:2,updated:'včera 16:40',draft:false,
+      signers:[{name:me,me:true,st:'pending'},{name:'Martin Beneš',email:'benes@bytylipova.cz',st:'pending'}],
+      audit:[['Dokument vytvořen a odeslán','3. 12. 2026 · 16:40']]},
+    {id:3,title:'Pracovní smlouva',sub:'Tomáš Kříž · nástup 1. 1. 2027',pages:5,updated:'2. 12.',draft:false,
+      signers:[{name:me,me:true,st:'signed'},{name:'Tomáš Kříž',email:'tomas.kriz@email.cz',st:'pending'}],
+      audit:[['Dokument vytvořen a odeslán','2. 12. 2026 · 09:15'],[me+' podepsal(a) a potvrdil(a) PINem','09:16'],['Tomáš Kříž otevřel dokument','11:02']]},
+    {id:4,title:'NDA – projekt Lumen',sub:'Horáková & Beneš',pages:2,updated:'1. 12.',draft:false,
+      signers:[{name:me,me:true,st:'signed'},{name:'Eva Horáková',email:'eva@lumen.cz',st:'signed'},{name:'Martin Beneš',email:'martin@lumen.cz',st:'pending'}],
+      audit:[['Dokument vytvořen a odeslán','1. 12. 2026 · 13:30'],[me+' podepsal(a)','13:31'],['Eva Horáková podepsala','15:47']]},
+    {id:5,title:'Kupní smlouva – Škoda Octavia',sub:'Prodej vozidla · 2AB 4410',pages:2,updated:'28. 11.',draft:false,
+      signers:[{name:me,me:true,st:'signed'},{name:'Ondřej Svoboda',email:'ondra@svobodovi.cz',st:'signed'}],
+      audit:[['Dokument vytvořen a odeslán','28. 11. 2026 · 08:10'],[me+' podepsal(a)','08:11'],['Ondřej Svoboda podepsal','08:54'],['Dokument uzamčen, otisk 4c1d…77b0','08:54']]},
+    {id:6,title:'Plná moc – katastrální řízení',sub:'Advokátní kancelář Dvořák',pages:1,updated:'21. 11.',draft:false,
+      signers:[{name:me,me:true,st:'signed'}],
+      audit:[['Dokument vytvořen','21. 11. 2026 · 14:00'],[me+' podepsal(a)','14:03'],['Dokument uzamčen, otisk a81e…02fc','14:03']]},
+    {id:7,title:'Nabídka spolupráce 2027',sub:'Koncept · neodesláno',pages:4,updated:'20. 11.',draft:true,
+      signers:[{name:me,me:true,st:'pending'}],audit:[['Koncept uložen','20. 11. 2026 · 17:22']]},
+  ];
+}
+let DOCS;
+try{DOCS=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
+if(!Array.isArray(DOCS))DOCS=seed();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DOCS));}catch(e){}};
+
+function status(d){
+  if(d.draft)return'draft';
+  if(d.signers.every(s=>s.st==='signed'))return'done';
+  const next=d.signers.find(s=>s.st!=='signed');
+  return next&&next.me?'me':'others';
+}
+const ST={me:['Čeká na mě','p-me'],others:['Čeká na ostatní','p-others'],done:['Dokončeno','p-done'],draft:['Koncept','p-draft']};
+const TABS=[['me','Čeká na mě'],['others','Čeká na ostatní'],['done','Dokončené'],['draft','Koncepty'],['all','Vše']];
+let tab='me',query='';
+
+/* ================= helpers ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function av(name,cls='',size){const[bg,fg]=name===USER.name?['#6dffaf','#0f2a1d']:colorFor(name);
+  return `<span class="av ${cls}" title="${esc(name)}" style="background:${bg};color:${fg}${size?`;width:${size}px;height:${size}px`:''}">${esc(initials(name))}</span>`;}
+let toastT;
+function toast(t){$('#toastT').textContent=t;$('#toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').classList.remove('on'),2800);}
+
+/* ================= render ================= */
+function render(){
+  const counts={me:0,others:0,done:0,draft:0,all:DOCS.length};
+  DOCS.forEach(d=>counts[status(d)]++);
+  $('#navCount').textContent=counts.me;
+  $('#navCount').style.display=counts.me?'':'none';
+  const first=USER.name.split(' ')[0];
+  const h=new Date().getHours();
+  $('#greet').textContent=(h<10?'Dobré ráno':h<18?'Dobrý den':'Dobrý večer')+', '+first;
+  $('#summary').textContent=counts.me?`Na váš podpis čeká ${counts.me} ${counts.me===1?'dokument':counts.me<5?'dokumenty':'dokumentů'}.`:'Nic nečeká na váš podpis. Pěkná práce.';
+  $('#tabs').innerHTML=TABS.map(([k,l])=>`<button class="tab" role="tab" aria-selected="${k===tab}" data-tab="${k}">${l}<span class="n">${counts[k]}</span></button>`).join('');
+
+  const q=query.trim().toLowerCase();
+  const rows=DOCS.filter(d=>(tab==='all'||status(d)===tab)&&(!q||(d.title+' '+d.sub+' '+d.signers.map(s=>s.name).join(' ')).toLowerCase().includes(q)));
+  if(!rows.length){
+    const empty=q?['Nic jsme nenašli',`Zkuste jiný název nebo jméno než „${esc(query)}“.`,'']
+      :tab==='me'?['Vše podepsáno','Žádný dokument teď nečeká na váš podpis.','<button class="btn b-dark" data-new>Poslat dokument k podpisu</button>']
+      :['Zatím tu nic není','Dokumenty v tomto stavu se zobrazí zde.','<button class="btn b-dark" data-new>Nový dokument</button>'];
+    $('#list').innerHTML=`<div class="empty"><div class="ill"><svg><use href="#i-docs"/></svg></div><h3>${empty[0]}</h3><p>${empty[1]}</p>${empty[2]}</div>`;
+    return;
+  }
+  $('#list').innerHTML=`<table><thead><tr><th>Dokument</th><th>Podepisující</th><th>Stav</th><th>Změna</th><th></th></tr></thead><tbody>${rows.map(d=>{
+    const s=status(d),signed=d.signers.filter(x=>x.st==='signed').length;
+    const action=s==='me'?`<button class="btn b-dark" data-sign="${d.id}"><svg class="ic"><use href="#i-pen"/></svg>Podepsat</button>`
+      :s==='others'?`<button class="btn b-line" data-remind="${d.id}"><svg class="ic"><use href="#i-bell"/></svg>Připomenout</button>`
+      :s==='draft'?`<button class="btn b-line" data-send="${d.id}">Odeslat</button>`
+      :`<button class="btn b-line" data-open="${d.id}">Detail</button>`;
+    return `<tr data-open="${d.id}">
+      <td class="c-doc"><div class="docc"><span class="fi">PDF</span><div style="min-width:0"><b>${esc(d.title)}</b><small>${esc(d.sub)}</small></div></div></td>
+      <td class="c-sig"><div class="stack">${d.signers.map(x=>av(x.name,x.st==='signed'?'ok':'')).join('')}<span class="t">${signed} z ${d.signers.length}</span></div></td>
+      <td class="c-st"><span class="pill ${ST[s][1]}"><i></i>${ST[s][0]}</span></td>
+      <td class="c-when"><span class="when">${esc(d.updated)}</span></td>
+      <td class="act">${action}</td></tr>`;}).join('')}</tbody></table>`;
+}
+
+/* ================= panels ================= */
+let openPanel=null,lastFocus=null;
+function open(id){lastFocus=document.activeElement;closeAll(true);openPanel=$('#'+id);openPanel.classList.add('on');$('#scrim').classList.add('on');
+  setTimeout(()=>{const f=openPanel.querySelector('input,button:not(.x)');(f||openPanel.querySelector('.x')).focus();},80);}
+function closeAll(keep){document.querySelectorAll('.panel.on').forEach(p=>p.classList.remove('on'));if(!keep){$('#scrim').classList.remove('on');if(lastFocus)lastFocus.focus();}openPanel=null;}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&openPanel)closeAll();});
+$('#scrim').onclick=()=>closeAll();
+
+function openDetail(id){
+  const d=DOCS.find(x=>x.id==id),s=status(d);
+  $('#dTitle').textContent=d.title;
+  $('#dBody').innerHTML=`
+    <span class="pill ${ST[s][1]}"><i></i>${ST[s][0]}</span>
+    <dl class="kv" style="margin-top:18px"><dt>Popis</dt><dd>${esc(d.sub)}</dd><dt>Rozsah</dt><dd>${d.pages} ${d.pages===1?'strana':d.pages<5?'strany':'stran'}</dd><dt>Poslední změna</dt><dd>${esc(d.updated)}</dd></dl>
+    <h4 class="sec-t">Podepisující v pořadí</h4>
+    ${d.signers.map((x,i)=>`<div class="signer"><span class="o">${i+1}</span>${av(x.name)}<div style="min-width:0"><b>${esc(x.name)}${x.me?' (vy)':''}</b><small>${esc(x.me?USER.email:x.email||'')}</small></div>
+      <span class="pill ${x.st==='signed'?'p-done':'p-draft'}"><i></i>${x.st==='signed'?'Podepsáno':'Čeká'}</span></div>`).join('')}
+    <h4 class="sec-t">Auditní stopa</h4>
+    <ol class="tl">${d.audit.map(a=>`<li><b>${esc(a[0])}</b><span>${esc(a[1])}</span></li>`).join('')}</ol>`;
+  $('#dFoot').innerHTML=(s==='me'?`<button class="btn b-dark b-lg" data-sign="${d.id}"><svg class="ic"><use href="#i-pen"/></svg>Podepsat</button>`
+    :s==='others'?`<button class="btn b-line b-lg" data-remind="${d.id}"><svg class="ic"><use href="#i-bell"/></svg>Připomenout podepisujícím</button>`
+    :s==='draft'?`<button class="btn b-dark b-lg" data-send="${d.id}">Odeslat k podpisu</button>`
+    :`<button class="btn b-line b-lg" data-dl="${d.id}">Stáhnout podepsané PDF</button>`);
+  open('detail');
+}
+
+/* ================= signing ================= */
+let SD=null,step=1,mode='draw',strokes=[],sigData=null;
+function paperHTML(d,sigImg){
+  const others=d.signers.filter(x=>!x.me);
+  const other=others[0];
+  return `<h3>${esc(d.title)}</h3><div class="no">${esc(d.sub)}</div>
+    <p><b>Smluvní strany.</b> ${esc(USER.name)} (dále jen „první strana“) a ${esc(other?other.name:'druhá strana')} (dále jen „druhá strana“) uzavírají tento dokument podle občanského zákoníku.</p>
+    <p><b>1. Předmět.</b> Strany se dohodly na podmínkách uvedených v tomto dokumentu a v jeho přílohách, které tvoří jeho nedílnou součást.</p>
+    <p><b>2. Platnost.</b> Dokument nabývá platnosti dnem podpisu poslední ze stran. Strany souhlasí s podpisem v elektronické podobě.</p>
+    <p><b>3. Závěrečná ustanovení.</b> Strany prohlašují, že si dokument přečetly, jeho obsahu rozumí a na důkaz toho připojují své podpisy.</p>
+    <div class="sl">
+      <div><small>Podepisuje</small><div class="f ${sigImg?'':'target'}">${sigImg?`<img src="${sigImg}" alt="Váš podpis">`:'Váš podpis'}</div><b>${esc(USER.name)}</b></div>
+      ${other?`<div><small>Podepisuje</small><div class="f">${other.st==='signed'?`<svg width="120" height="46" viewBox="0 0 150 52" fill="none"><path d="M6 38c8-1 12-26 19-26 6 0 1 25 9 25 7 0 8-29 16-29 6 0 3 22 10 22 6 0 7-12 13-12 5 0 5 9 11 9" stroke="#1f4a33" stroke-width="2.3" stroke-linecap="round"/></svg>`:''}</div><b>${esc(other.name)}</b></div>`:''}
+    </div>`;
+}
+function startSign(id){
+  SD=DOCS.find(x=>x.id==id);step=1;mode='draw';strokes=[];sigData=null;
+  $('#sTitle').textContent='Podepsat: '+SD.title;
+  $('#paper').innerHTML=paperHTML(SD,null);
+  renderWork();open('sign');
+}
+function stepsBar(){return `<div class="steps">${[1,2,3].map(i=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div>`;}
+function renderWork(){
+  const w=$('#work');
+  if(step===1){
+    w.innerHTML=`<div>${stepsBar()}<h3>Váš podpis</h3><p class="d">Podepište se myší nebo prstem, případně jméno napište.</p>
+      <div class="seg" role="group" aria-label="Způsob podpisu"><button aria-pressed="${mode==='draw'}" data-mode="draw">Nakreslit</button><button aria-pressed="${mode==='type'}" data-mode="type">Napsat</button></div>
+      ${mode==='draw'?`<div class="pad" id="pad"><canvas id="cv" aria-label="Plocha pro podpis"></canvas><div class="base"></div><div class="hint" id="hint">Podepište se sem</div></div>
+        <div class="pad-tools"><span>Podpis se vloží do dokumentu</span><button class="link" id="clr">Smazat</button></div>`
+      :`<input class="typed" id="typed" value="${esc(USER.name)}" aria-label="Jméno pro podpis"><div class="typed-prev" id="tprev">${esc(USER.name)}</div>`}
+      <label class="agree"><input type="checkbox" id="agree"> Souhlasím s obsahem dokumentu a s použitím elektronického podpisu.</label></div>
+      <div class="grow"></div>
+      <div class="wf"><button class="btn b-dark b-lg" id="toPin" disabled>Pokračovat</button><button class="btn b-line b-lg" data-close>Zrušit</button></div>`;
+    if(mode==='draw')initPad();else{$('#typed').oninput=e=>{$('#tprev').textContent=e.target.value;check1();};}
+    $('#agree').onchange=check1;
+    $('#toPin').onclick=()=>{sigData=mode==='draw'?$('#cv').toDataURL('image/png'):typedToImg($('#typed').value);
+      $('#paper').innerHTML=paperHTML(SD,sigData);step=2;renderWork();};
+    check1();
+  }else if(step===2){
+    w.innerHTML=`<div>${stepsBar()}<h3>Potvrďte podpis PINem</h3><p class="d">Zadejte svůj šestimístný PIN, který jste si nastavili při registraci.</p>
+      <div class="code" id="pin"></div><div class="err" id="pinErr"></div>
+      <div class="note">Ukázka: přijme se jakýchkoliv 6 číslic.</div></div><div class="grow"></div>
+      <div class="wf"><button class="btn b-dark b-lg" id="doSign" disabled>Podepsat dokument</button><button class="btn b-line b-lg" id="back1">Zpět</button></div>`;
+    const pin=codeInput($('#pin'),6,full=>{$('#doSign').disabled=!full;$('#pinErr').textContent='';});
+    $('#back1').onclick=()=>{step=1;$('#paper').innerHTML=paperHTML(SD,null);renderWork();};
+    $('#doSign').onclick=()=>{
+      const b=$('#doSign');b.disabled=true;b.textContent='Podepisuji…';
+      setTimeout(()=>{finishSign();},700);
+    };
+  }else{
+    const s=status(SD);
+    w.innerHTML=`<div>${stepsBar()}<div class="done-ill"><svg><use href="#i-check"/></svg></div><h3>Podepsáno</h3>
+      <p class="d">${s==='done'?'Všechny strany podepsaly. Dokument je uzamčen a kopie odešla e-mailem všem stranám.':'Další podepisující právě dostal(a) odkaz k podpisu. Dáme vám vědět, až podepíše.'}</p>
+      <dl class="kv"><dt>Čas podpisu</dt><dd>dnes ${fmtNow()}</dd><dt>Ověření</dt><dd>SMS + PIN</dd></dl></div><div class="grow"></div>
+      <div class="wf"><button class="btn b-dark b-lg" data-close>Zpět na dokumenty</button></div>`;
+  }
+}
+function check1(){const ok=$('#agree')&&$('#agree').checked&&(mode==='draw'?strokes.length>0:$('#typed').value.trim().length>1);$('#toPin').disabled=!ok;}
+function typedToImg(t){const c=document.createElement('canvas');c.width=600;c.height=180;const x=c.getContext('2d');
+  x.fillStyle='#1f4a33';x.font="64px 'Segoe Script','Brush Script MT','Snell Roundhand',cursive";x.textBaseline='middle';x.fillText(t,16,96);return c.toDataURL('image/png');}
+function initPad(){
+  const cv=$('#cv'),ctx=cv.getContext('2d');let drawing=false,last=null;
+  const fit=()=>{const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;cv.width=r.width*dpr;cv.height=r.height*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);redraw();};
+  const redraw=()=>{ctx.clearRect(0,0,cv.width,cv.height);ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#1f4a33';
+    strokes.forEach(s=>{ctx.lineWidth=2.6;ctx.beginPath();s.forEach((p,i)=>{if(!i)ctx.moveTo(p[0],p[1]);else{const m=[(s[i-1][0]+p[0])/2,(s[i-1][1]+p[1])/2];ctx.quadraticCurveTo(s[i-1][0],s[i-1][1],m[0],m[1]);}});ctx.stroke();});
+    $('#hint').style.opacity=strokes.length?0:1;};
+  const pt=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top];};
+  cv.onpointerdown=e=>{drawing=true;cv.setPointerCapture(e.pointerId);strokes.push([pt(e)]);};
+  cv.onpointermove=e=>{if(!drawing)return;strokes[strokes.length-1].push(pt(e));redraw();};
+  cv.onpointerup=cv.onpointercancel=()=>{if(!drawing)return;drawing=false;if(strokes[strokes.length-1].length<3)strokes.pop();redraw();check1();};
+  $('#clr').onclick=()=>{strokes=[];redraw();check1();};
+  requestAnimationFrame(fit);
+}
+function finishSign(){
+  const me=SD.signers.find(x=>x.me);me.st='signed';
+  SD.audit.push(['Ověření SMS kódem',`dnes ${fmtNow()}`],[USER.name+' podepsal(a) a potvrdil(a) PINem',`dnes ${fmtNow()}`]);
+  if(status(SD)==='done')SD.audit.push(['Dokument uzamčen a odeslán všem stranám',`dnes ${fmtNow()}`]);
+  SD.updated='dnes '+fmtNow();save();render();step=3;renderWork();toast(`${SD.title}: podepsáno`);
+}
+
+/* ================= code input ================= */
+function codeInput(el,len,cb){
+  el.innerHTML='';const ins=[];
+  for(let i=0;i<len;i++){const n=document.createElement('input');n.type='password';n.inputMode='numeric';n.maxLength=1;n.autocomplete='off';n.setAttribute('aria-label',`Číslice ${i+1} z ${len}`);el.appendChild(n);ins.push(n);
+    n.oninput=()=>{n.value=n.value.replace(/\D/g,'').slice(-1);n.classList.toggle('f',!!n.value);if(n.value&&i<len-1)ins[i+1].focus();rep();};
+    n.onkeydown=e=>{if(e.key==='Backspace'&&!n.value&&i>0){ins[i-1].value='';ins[i-1].classList.remove('f');ins[i-1].focus();rep();}};
+    n.onpaste=e=>{e.preventDefault();const d=(e.clipboardData.getData('text')||'').replace(/\D/g,'').slice(0,len).split('');ins.forEach((x,k)=>{x.value=d[k]||'';x.classList.toggle('f',!!d[k]);});(ins[Math.min(d.length,len-1)]).focus();rep();};}
+  const rep=()=>cb(ins.every(x=>x.value));
+  setTimeout(()=>ins[0].focus(),120);
+  return{val:()=>ins.map(x=>x.value).join('')};
+}
+
+/* ================= new document ================= */
+let ND=null;
+function startNew(){ND={file:null,signers:[{name:'',email:'',phone:''}]};renderNew(1);open('newdoc');}
+function renderNew(n){
+  const b=$('#nBody'),f=$('#nFoot');
+  if(n===1){
+    b.innerHTML=`<h4 class="sec-t">1. Dokument</h4>
+      <label class="dz" id="dz" tabindex="0"><input type="file" id="file" accept="application/pdf,.pdf,.doc,.docx" hidden>
+        <div class="ill"><svg class="ic" style="width:24px;height:24px"><use href="#i-upload"/></svg></div>
+        <b>Přetáhněte soubor sem nebo klikněte</b><small>PDF nebo Word, nejvýše 20 MB</small></label>
+      <div id="chosen"></div>
+      <p style="margin-top:14px;font-size:13.5px;color:var(--soft)">Nemáte soubor po ruce? <button class="link" id="sample">Použít ukázkovou smlouvu</button></p>
+      <div class="field" style="margin-top:22px"><label for="ntitle">Název dokumentu</label><input id="ntitle" placeholder="Např. Smlouva o dílo"></div>`;
+    f.innerHTML=`<button class="btn b-line b-lg" data-close>Zrušit</button><button class="btn b-dark b-lg" id="n1" disabled>Pokračovat</button>`;
+    const set=(name,size)=>{ND.file={name,size};$('#chosen').innerHTML=`<div class="chosen"><span class="fi">PDF</span><div><b>${esc(name)}</b><small>${size}</small></div></div>`;
+      if(!$('#ntitle').value)$('#ntitle').value=name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ');chk();};
+    const chk=()=>{$('#n1').disabled=!(ND.file&&$('#ntitle').value.trim());};
+    $('#file').onchange=e=>{const fl=e.target.files[0];if(fl)set(fl.name,(fl.size/1024).toFixed(0)+' kB');};
+    const dz=$('#dz');
+    dz.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#file').click();}};
+    dz.ondragover=e=>{e.preventDefault();dz.classList.add('over');};dz.ondragleave=()=>dz.classList.remove('over');
+    dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');const fl=e.dataTransfer.files[0];if(fl)set(fl.name,(fl.size/1024).toFixed(0)+' kB');};
+    $('#sample').onclick=()=>set('Smlouva_o_spolupraci.pdf','186 kB');
+    $('#ntitle').oninput=chk;
+    $('#n1').onclick=()=>{ND.title=$('#ntitle').value.trim();renderNew(2);};
+  }else{
+    b.innerHTML=`<h4 class="sec-t">2. Podepisující</h4><p style="color:var(--muted);font-size:14px;margin:-4px 0 16px">Každý dostane odkaz e-mailem a ověří se SMS kódem. Podepisují v tomto pořadí, vy jako poslední.</p>
+      <div id="rcps"></div><button class="btn b-line" id="addR"><svg class="ic"><use href="#i-plus"/></svg>Přidat podepisujícího</button>`;
+    f.innerHTML=`<button class="btn b-line b-lg" id="nb">Zpět</button><button class="btn b-dark b-lg" id="n2">Odeslat k podpisu</button>`;
+    const draw=()=>{$('#rcps').innerHTML=ND.signers.map((s,i)=>`<div class="rcp"><div class="h"><span class="o">${i+1}</span>Podepisující ${i+1}${ND.signers.length>1?`<button class="rm" data-rm="${i}">Odebrat</button>`:''}</div>
+      <div class="field"><label for="rn${i}">Jméno a příjmení</label><input id="rn${i}" data-k="name" data-i="${i}" value="${esc(s.name)}" placeholder="Petra Malá" autocomplete="off"></div>
+      <div class="row2"><div class="field"><label for="re${i}">E-mail</label><input id="re${i}" type="email" data-k="email" data-i="${i}" value="${esc(s.email)}" placeholder="petra@firma.cz" autocomplete="off"></div>
+      <div class="field"><label for="rp${i}">Telefon pro SMS</label><input id="rp${i}" type="tel" data-k="phone" data-i="${i}" value="${esc(s.phone)}" placeholder="+420 603 123 456" autocomplete="off"></div></div></div>`).join('');
+      $('#rcps').querySelectorAll('input').forEach(inp=>inp.oninput=()=>{ND.signers[inp.dataset.i][inp.dataset.k]=inp.value;inp.classList.remove('bad');});
+      $('#rcps').querySelectorAll('[data-rm]').forEach(x=>x.onclick=()=>{ND.signers.splice(+x.dataset.rm,1);draw();});};
+    draw();
+    $('#addR').onclick=()=>{ND.signers.push({name:'',email:'',phone:''});draw();$('#rn'+(ND.signers.length-1)).focus();};
+    $('#nb').onclick=()=>renderNew(1);
+    $('#n2').onclick=()=>{
+      let ok=true;
+      ND.signers.forEach((s,i)=>{
+        if(s.name.trim().length<3){$('#rn'+i).classList.add('bad');ok=false;}
+        if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.email.trim())){$('#re'+i).classList.add('bad');ok=false;}
+        if(s.phone.replace(/\D/g,'').length<9){$('#rp'+i).classList.add('bad');ok=false;}
+      });
+      if(!ok){toast('Doplňte prosím zvýrazněné údaje');return;}
+      const id=Math.max(0,...DOCS.map(d=>d.id))+1;
+      DOCS.unshift({id,title:ND.title,sub:ND.file.name,pages:2,updated:'dnes '+fmtNow(),draft:false,
+        signers:[...ND.signers.map(s=>({name:s.name.trim(),email:s.email.trim(),st:'pending'})),{name:USER.name,me:true,st:'pending'}],
+        audit:[['Dokument vytvořen a odeslán',`dnes ${fmtNow()}`]]});
+      save();tab='others';render();closeAll();toast('Odesláno k podpisu');
+    };
+  }
+}
+
+/* ================= events ================= */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-sign],[data-remind],[data-send],[data-dl],[data-open],[data-tab],[data-new],[data-close],[data-soon],[data-mode]');
+  if(!t)return;
+  if(t.dataset.close!==undefined){closeAll();return;}
+  if(t.dataset.new!==undefined){startNew();return;}
+  if(t.dataset.tab){tab=t.dataset.tab;render();return;}
+  if(t.dataset.mode){mode=t.dataset.mode;strokes=[];renderWork();return;}
+  if(t.dataset.soon){toast(t.dataset.soon+': v ukázce zatím není');return;}
+  e.stopPropagation();
+  if(t.dataset.sign){startSign(t.dataset.sign);return;}
+  if(t.dataset.remind){const d=DOCS.find(x=>x.id==t.dataset.remind);const p=d.signers.find(x=>x.st!=='signed');
+    d.audit.push(['Připomínka odeslána: '+p.name,'dnes '+fmtNow()]);save();toast('Připomínka odeslána: '+p.name);if(openPanel&&openPanel.id==='detail')openDetail(d.id);return;}
+  if(t.dataset.send){const d=DOCS.find(x=>x.id==t.dataset.send);closeAll();startSign(d.id);d.draft=false;return;}
+  if(t.dataset.dl){toast('V ukázce se PDF nestahuje');return;}
+  if(t.dataset.open){openDetail(t.dataset.open);}
+});
+$('#q').oninput=e=>{query=e.target.value;if(query&&tab!=='all')tab='all';render();};
+$('#meName').textContent=USER.name;$('#meMail').textContent=USER.email;$('#meAv').textContent=initials(USER.name);
+$('#logout').onclick=()=>{try{localStorage.removeItem('esig-user');}catch(e){}};
+render();
+</script>
+</body>
+</html>
