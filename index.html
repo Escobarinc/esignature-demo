@@ -60,7 +60,8 @@
   .btn-white:hover{background:var(--pale);transform:translateY(-2px)}
 
   /* ---------- header ---------- */
-  header{position:sticky;top:0;z-index:50;background:var(--slate);transition:box-shadow .3s,background .3s}
+  header{position:sticky;top:0;z-index:50;background:transparent;transition:box-shadow .3s,background .3s}
+  header:has(.mnav.open){background:var(--navy)}
   header.scrolled{background:rgba(58,82,114,.96);backdrop-filter:blur(10px);box-shadow:0 10px 30px -18px rgba(10,20,40,.7)}
   .nav{display:flex;align-items:center;justify-content:space-between;height:96px;color:#fff}
   .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:27px;letter-spacing:-.02em;line-height:.9}
@@ -79,30 +80,76 @@
   .mnav.open{display:flex}
 
   /* ---------- hero ---------- */
-  .hero{color:#fff;padding:56px 0 0;border-radius:0 0 90px 90px;overflow:hidden;position:relative}
-  .hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
-  .hero h1{font-size:clamp(42px,5.6vw,76px);font-weight:700;letter-spacing:-.025em;line-height:1.06}
-  .hero h1 .soft{color:#cfe5ff}
-  .hero p{font-size:clamp(17px,1.5vw,20px);color:var(--on-dark-2);margin:28px 0 36px;max-width:34em;line-height:1.6}
+  .hero{color:#fff;padding:168px 0 0;margin-top:-96px;border-radius:0 0 90px 90px;overflow:hidden;position:relative;background:var(--navy);isolation:isolate;min-height:100svh}
+  .hero-bg{position:absolute;inset:-6% 0 0;z-index:-3;will-change:transform}
+  .hero-bg img{width:100%;height:100%;object-fit:cover;object-position:58% 40%;animation:kb 2s var(--ease) both}
+  @keyframes kb{from{transform:scale(1.16);filter:blur(10px) saturate(.6)}to{transform:scale(1.04);filter:none}}
+  .hero-veil{position:absolute;inset:0;z-index:-2;background:
+      linear-gradient(90deg,rgba(14,24,42,.96) 0%,rgba(18,30,52,.88) 30%,rgba(22,35,58,.45) 58%,rgba(22,35,58,.25) 100%),
+      linear-gradient(180deg,rgba(14,24,42,.35) 0%,transparent 30%,transparent 62%,rgba(30,47,74,.96) 100%)}
+  .orb{position:absolute;z-index:-1;border-radius:50%;filter:blur(70px);mix-blend-mode:screen;pointer-events:none}
+  .orb.o1{width:520px;height:520px;right:4%;top:6%;background:radial-gradient(circle,rgba(121,195,255,.42),transparent 65%);animation:orb1 14s ease-in-out infinite alternate}
+  .orb.o2{width:420px;height:420px;left:-6%;bottom:8%;background:radial-gradient(circle,rgba(74,101,133,.7),transparent 65%);animation:orb2 18s ease-in-out infinite alternate}
+  @keyframes orb1{to{transform:translate(-90px,70px) scale(1.15)}}
+  @keyframes orb2{to{transform:translate(120px,-50px) scale(.9)}}
+  .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center}
+  .hero h1{font-size:clamp(42px,5.4vw,80px);font-weight:700;letter-spacing:-.03em;line-height:1.04}
+  .hero h1 .ln{display:block;overflow:hidden;padding-bottom:.06em;margin-bottom:-.06em}
+  .hero h1 .ln > span{display:inline-block;transform:translateY(110%);animation:lnUp 1.1s var(--ease) forwards}
+  .hero h1 .ln:nth-child(2) > span{animation-delay:.12s}.hero h1 .ln:nth-child(3) > span{animation-delay:.24s}.hero h1 .ln:nth-child(4) > span{animation-delay:.36s}
+  @keyframes lnUp{to{transform:none}}
+  .hero h1 .soft{background:linear-gradient(90deg,#cfe5ff,#79c3ff 45%,#cfe5ff 90%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:lnUp 1.1s var(--ease) forwards,shine 6s 1.6s linear infinite}
+  .hero h1 .ln:nth-child(3) > span.soft{animation-delay:.24s,1.6s}.hero h1 .ln:nth-child(4) > span.soft{animation-delay:.36s,1.6s}
+  @keyframes shine{to{background-position:-200% 0}}
+  .hero p{font-size:clamp(17px,1.4vw,20px);color:var(--on-dark-2);margin:28px 0 36px;max-width:31em;line-height:1.6}
+  .fade-up{opacity:0;transform:translateY(24px);animation:fu 1s var(--ease) forwards}
+  @keyframes fu{to{opacity:1;transform:none}}
   .hero-cta{display:flex;gap:14px;flex-wrap:wrap}
-  .hero-img{border-radius:28px;aspect-ratio:1/1.02;position:relative;overflow:hidden;box-shadow:0 40px 80px -40px rgba(10,20,40,.7);
-    background:linear-gradient(160deg,#dbe8f7 0%,#b9cfe9 55%,#9db9dc 100%)}
-  .hero-img .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 40%;transform:scale(1.06);animation:settle 2.4s var(--ease) forwards}
-  @keyframes settle{to{transform:scale(1)}}
-  .hero-img::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(22,35,58,.35));pointer-events:none}
-  .stamp{position:absolute;left:6%;bottom:6%;z-index:1;max-width:250px;background:var(--navy);color:#fff;border-radius:18px;padding:16px 18px;width:46%;
-    box-shadow:0 30px 60px -24px rgba(10,20,40,.7);transform:rotate(3deg);opacity:0;animation:rise .9s 2.2s var(--ease) forwards}
-  .stamp small{display:block;font-size:clamp(10px,.85vw,12px);font-weight:700;color:var(--on-dark-2);margin-bottom:10px}
-  .stamp .dots{display:flex;gap:7px;margin-bottom:12px}
-  .stamp .dots i{width:11px;height:11px;border-radius:50%;background:var(--accent)}
-  .stamp b{display:flex;align-items:center;gap:8px;font-size:clamp(13px,1.1vw,16px)}
-  .stamp b svg{width:18px;height:18px;color:var(--accent)}
-  @keyframes rise{from{opacity:0;transform:translateY(20px) rotate(3deg)}to{opacity:1;transform:rotate(3deg)}}
-  .stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:72px;border-top:1px solid rgba(255,255,255,.2)}
+  .btn-accent{position:relative;overflow:hidden}
+  .btn-accent::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%);transition:transform .8s var(--ease)}
+  .btn-accent:hover::after{transform:translateX(120%)}
+  .trust{display:flex;gap:22px;flex-wrap:wrap;margin-top:34px;font-size:14px;font-weight:600;color:var(--on-dark-2)}
+  .trust span{display:flex;align-items:center;gap:8px}
+  .trust svg{width:16px;height:16px;color:var(--accent)}
+  /* phones stage */
+  .stage{position:relative;height:clamp(460px,46vw,640px);perspective:1400px}
+  .stage .tilt{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .9s var(--ease)}
+  .ph-front,.ph-back{position:absolute;filter:drop-shadow(0 50px 60px rgba(5,12,25,.65))}
+  .ph-front{left:4%;top:0;width:50%;z-index:2;opacity:0;animation:inF 1.4s .5s var(--ease) forwards}
+  .ph-back{right:-4%;top:10%;width:60%;z-index:1;opacity:0;animation:inB 1.4s .8s var(--ease) forwards}
+  .ph-front .fl{animation:float 6s 2s ease-in-out infinite}
+  .ph-back .fl{animation:float 7s 2.6s ease-in-out infinite reverse}
+  .ph-front img,.ph-back img{display:block;width:100%;height:auto}
+  .ph-back img{filter:brightness(.86) saturate(.9)}
+  @keyframes inF{from{opacity:0;transform:translate3d(-40px,140px,0) rotate(-8deg)}to{opacity:1;transform:translate3d(0,0,60px)}}
+  @keyframes inB{from{opacity:0;transform:translate3d(120px,120px,0) rotate(10deg)}to{opacity:1;transform:translate3d(0,0,0)}}
+  @keyframes float{50%{transform:translateY(-16px)}}
+  .glare{position:absolute;inset:3% 5%;border-radius:12%;overflow:hidden;pointer-events:none}
+  .glare::before{content:"";position:absolute;top:-20%;bottom:-20%;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.38),transparent);transform:skewX(-14deg);animation:glare 7s 3s ease-in-out infinite}
+  @keyframes glare{0%{left:-60%}18%,100%{left:130%}}
+  .chip{position:absolute;z-index:3;display:flex;align-items:center;gap:12px;padding:13px 18px 13px 13px;border-radius:18px;white-space:nowrap;
+    background:rgba(16,28,48,.62);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);
+    box-shadow:0 24px 50px -20px rgba(5,12,25,.7);opacity:0;transform:translateY(18px) scale(.92);animation:chip .9s var(--ease) forwards}
+  .chip i{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--accent);color:var(--on-accent)}
+  .chip i svg{width:20px;height:20px}
+  .chip b{display:block;font-size:15px;font-weight:700}
+  .chip small{display:block;font-size:12.5px;color:var(--on-dark-2);font-weight:500;margin-top:2px}
+  .chip.c1{left:-8%;top:20%;animation-delay:1.8s}
+  .chip.c2{right:-4%;top:52%;animation-delay:2.5s}
+  .chip.c3{left:2%;bottom:8%;animation-delay:3.2s}
+  .chip.c3 i{background:#3ccf86;color:#06291a}
+  .pin{display:flex;gap:6px;margin-top:6px}
+  .pin u{width:10px;height:10px;border-radius:50%;border:1.5px solid rgba(255,255,255,.6);text-decoration:none;animation:pinf .3s forwards}
+  .pin u:nth-child(1){animation-delay:2.9s}.pin u:nth-child(2){animation-delay:3.1s}.pin u:nth-child(3){animation-delay:3.3s}.pin u:nth-child(4){animation-delay:3.5s}
+  @keyframes pinf{to{background:var(--accent);border-color:var(--accent)}}
+  @keyframes chip{to{opacity:1;transform:none}}
+  .chip .drift{display:contents}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:56px;position:relative;border-top:1px solid rgba(255,255,255,.2)}
   .stat{padding:36px 0 64px}
   .stat + .stat{padding-left:40px;border-left:1px solid rgba(255,255,255,.2)}
   .stat b{display:block;font-size:clamp(40px,4.4vw,60px);font-weight:700;letter-spacing:-.03em;line-height:1}
   .stat span{display:block;margin-top:12px;font-size:17px;color:var(--on-dark-2);font-weight:500}
+  .stat b .cnt{display:inline;margin:0;font-size:inherit;color:inherit;font-weight:inherit;font-variant-numeric:tabular-nums}
 
   /* ---------- section: realtime ---------- */
   .meet{background:linear-gradient(180deg,#fff 0%,var(--pale-2) 45%,#fff 100%)}
@@ -198,7 +245,9 @@
   .cert .seal svg{width:55%;color:var(--slate)}
 
   /* ---------- timeline ---------- */
-  .steps{color:#fff;border-radius:0 0 90px 90px;padding:120px 0 110px}
+  .steps{color:#fff;border-radius:0 0 90px 90px;padding:120px 0 110px;position:relative;overflow:hidden;isolation:isolate}
+  .steps > .bgp{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;z-index:-2;opacity:.32;mix-blend-mode:luminosity}
+  .steps::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(74,101,133,.2) 0%,rgba(58,82,114,.55) 40%,rgba(58,82,114,.85) 100%)}
   .steps .head{text-align:center;max-width:720px;margin:0 auto}
   .steps .head p{color:var(--on-dark);font-size:clamp(16px,1.4vw,19px);margin-top:22px;line-height:1.65}
   .tl{position:relative;max-width:1000px;margin:90px auto 0}
@@ -290,7 +339,7 @@
 
   @media (prefers-reduced-motion:reduce){
     *{animation:none!important;transition:none!important}
-    .stamp{opacity:1}.hero-img .ph{transform:none}
+    .hero h1 .ln > span,.fade-up,.chip,.ph-front,.ph-back{opacity:1;transform:none}.pin u{background:var(--accent)}.glare{display:none}
     .js .rv,.js .row .num{opacity:1;transform:none}
   }
   @media(max-width:1060px){
@@ -306,7 +355,11 @@
     .burger{display:block}
     .hero-grid,.split,.calc,.ftop{grid-template-columns:1fr;gap:48px}
     .hero{border-radius:0 0 48px 48px}
-    .hero-img{aspect-ratio:4/3.6}
+    .hero{min-height:0;padding-top:122px;margin-top:-78px}
+    .hero-veil{background:linear-gradient(180deg,rgba(14,24,42,.92) 0%,rgba(18,30,52,.78) 45%,rgba(22,35,58,.6) 70%,rgba(30,47,74,.97) 100%)}
+    .stage{height:min(102vw,450px);max-width:460px;width:100%;margin:0 auto}
+    .chip{padding:10px 14px 10px 10px;border-radius:14px}.chip i{width:32px;height:32px}.chip b{font-size:13.5px}.chip small{font-size:11.5px}
+    .chip.c1{left:-2%}.chip.c2{right:-2%}
     .live.photo{padding-top:62%}
     .collage{order:2}
     .steps{border-radius:0 0 48px 48px}
@@ -370,30 +423,39 @@
 <span id="top"></span>
 
 <!-- ================= HERO ================= -->
-<section class="hero mottled">
+<section class="hero" id="hero">
+  <div class="hero-bg" id="heroBg"><img src="img/hero-tablet.jpg" alt="" fetchpriority="high" width="1536" height="1024"></div>
+  <div class="hero-veil"></div>
+  <div class="orb o1"></div><div class="orb o2"></div>
   <div class="wrap">
     <div class="hero-grid">
       <div>
-        <h1>Elektronický podpis <span class="soft">s ověřením přes SMS a&nbsp;PIN</span></h1>
-        <p>Pošlete smlouvu k podpisu odkazem. Podepisující ověří telefon SMS kódem, podpis potvrdí PINem a vy dostanete podepsané PDF s auditním protokolem.</p>
-        <div class="hero-cta">
-          <a class="btn btn-accent" href="#kalkulacka">Spočítat úsporu</a>
+        <h1><span class="ln"><span>Elektronický</span></span><span class="ln"><span>podpis</span></span><span class="ln"><span class="soft">s ověřením přes</span></span><span class="ln"><span class="soft">SMS a&nbsp;PIN</span></span></h1>
+        <p class="fade-up" style="animation-delay:.55s">Pošlete smlouvu k podpisu odkazem. Podepisující ověří telefon SMS kódem, podpis potvrdí PINem a vy dostanete podepsané PDF s auditním protokolem.</p>
+        <div class="hero-cta fade-up" style="animation-delay:.7s">
+          <a class="btn btn-accent" href="app.html">Vyzkoušet zdarma</a>
           <a class="btn btn-ghost" href="#jak">Jak to funguje</a>
         </div>
+        <div class="trust fade-up" style="animation-delay:.85s">
+          <span><svg><use href="#check"/></svg>Bez instalace</span>
+          <span><svg><use href="#check"/></svg>Platné podle eIDAS</span>
+          <span><svg><use href="#check"/></svg>5 smluv měsíčně zdarma</span>
+        </div>
       </div>
-      <div class="hero-img" role="img" aria-label="Žena potvrzuje podpis smlouvy SMS kódem a PINem na telefonu">
-        <img src="img/hero-podpis.jpg" alt="" class="ph" fetchpriority="high" width="1448" height="1086">
-        <div class="stamp">
-          <small>Potvrzení PINem</small>
-          <div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          <b><svg><use href="#check"/></svg>Podpis platný</b>
+      <div class="stage" id="stage" role="img" aria-label="Telefon se zadáním SMS kódu a telefon s potvrzením, že smlouva byla podepsána">
+        <div class="tilt" id="tilt">
+          <div class="ph-back" data-d="14"><div class="fl"><img src="img/phone-hotovo.webp" alt="" width="750" height="1000"></div></div>
+          <div class="ph-front" data-d="28"><div class="fl"><img src="img/phone-sms.webp" alt="" width="550" height="1100"><div class="glare"></div></div></div>
+          <div class="chip c1" data-d="46"><i><svg viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 3.5V17A2.5 2.5 0 0 1 4 14.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></i><div><b>SMS kód ověřen</b><small>+420 777 ••• 456</small></div></div>
+          <div class="chip c2" data-d="60"><i><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></i><div><b>PIN potvrzen</b><div class="pin"><u></u><u></u><u></u><u></u></div></div></div>
+          <div class="chip c3" data-d="38"><i><svg><use href="#check"/></svg></i><div><b>Smlouva podepsána</b><small>Smlouva o dílo · dnes 9:41</small></div></div>
         </div>
       </div>
     </div>
     <div class="stats">
-      <div class="stat"><b>&lt; 30 s</b><span>Průměrná doba podpisu</span></div>
-      <div class="stat"><b>0 Kč</b><span>Tarif Start, 5 smluv měsíčně</span></div>
-      <div class="stat"><b>eIDAS</b><span>Platnost v celé Evropské unii</span></div>
+      <div class="stat"><b>&lt; <span class="cnt" data-to="30">30</span> s</b><span>Průměrná doba podpisu</span></div>
+      <div class="stat"><b><span class="cnt" data-to="5">5</span> smluv</b><span>Měsíčně zdarma v tarifu Start</span></div>
+      <div class="stat"><b><span class="cnt" data-to="27">27</span> zemí</b><span>Platnost v celé EU podle eIDAS</span></div>
     </div>
   </div>
 </section>
@@ -485,6 +547,7 @@
 
 <!-- ================= STEPS / TIMELINE ================= -->
 <section class="steps mottled" id="jak">
+  <img src="img/tym.jpg" alt="" class="bgp" loading="lazy">
   <div class="wrap">
     <div class="head rv">
       <h2 class="h2">Celý podpis ve třech krocích</h2>
@@ -616,6 +679,23 @@
 
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.18,rootMargin:'0px 0px -6% 0px'});
   document.querySelectorAll('.rv,.row').forEach((el,i)=>{if(el.classList.contains('card'))el.style.transitionDelay=(i%3)*90+'ms';io.observe(el)});
+
+
+  /* hero: mouse tilt, scroll parallax, counters */
+  const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const stage=document.getElementById('stage'),tilt=document.getElementById('tilt'),heroBg=document.getElementById('heroBg'),hero=document.getElementById('hero');
+  if(!RM&&matchMedia('(pointer:fine)').matches){
+    hero.addEventListener('pointermove',e=>{const r=hero.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+      tilt.style.transform=`rotateY(${x*14}deg) rotateX(${-y*10}deg)`;
+      tilt.querySelectorAll('[data-d]').forEach(el=>{const d=+el.dataset.d;el.style.translate=`${x*d}px ${y*d}px`});
+      heroBg.style.translate=`${-x*18}px ${-y*12}px`});
+    hero.addEventListener('pointerleave',()=>{tilt.style.transform='';tilt.querySelectorAll('[data-d]').forEach(el=>el.style.translate='');heroBg.style.translate=''});
+  }
+  if(!RM){addEventListener('scroll',()=>{const y=scrollY;if(y<innerHeight*1.2){heroBg.style.transform=`translateY(${y*.28}px)`;if(innerWidth>900)stage.style.transform=`translateY(${y*-.08}px)`}},{passive:true})}
+  const cio=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;cio.unobserve(e.target);const el=e.target,to=+el.dataset.to;
+    if(RM){el.textContent=to;return}const t0=performance.now(),dur=1600;
+    const step=t=>{const p=Math.min(1,(t-t0)/dur),v=1-Math.pow(1-p,4);el.textContent=Math.round(to*v);if(p<1)requestAnimationFrame(step)};el.textContent='0';requestAnimationFrame(step)}),{threshold:.6});
+  document.querySelectorAll('.cnt').forEach(el=>cio.observe(el));
 
   const tl=document.getElementById('tl'),fill=document.getElementById('tlFill');
   const tick=()=>{const r=tl.getBoundingClientRect(),h=innerHeight*.6;const p=Math.min(1,Math.max(0,(h-r.top)/r.height));fill.style.height=(p*100)+'%'};
