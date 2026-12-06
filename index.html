@@ -337,6 +337,76 @@
   .js .row .num{opacity:0;transform:scale(.85)}
   .js .row.in .num{opacity:1;transform:none}
 
+  /* ---------- walkthrough: podpis v mobilu ---------- */
+  .walk{background:linear-gradient(180deg,#fff 0%,var(--pale-2) 100%)}
+  .walk .head{max-width:720px}
+  .walk-grid{display:grid;grid-template-columns:1fr 1fr;gap:72px;margin-top:40px}
+  .walk-stage{position:sticky;top:max(116px,calc(50vh - 320px));height:min(calc(100vh - 150px),640px)}
+  .walk-stage::before{content:"";position:absolute;left:12%;right:12%;top:14%;bottom:8%;border-radius:50%;
+    background:radial-gradient(closest-side,rgba(121,195,255,.45),rgba(121,195,255,0));filter:blur(10px)}
+  .scr{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transform:translateY(26px) scale(.965);
+    transition:opacity .6s var(--ease),transform .8s var(--ease);pointer-events:none}
+  .scr.on{opacity:1;transform:none;pointer-events:auto}
+  .scr > img{max-height:100%;max-width:100%;width:auto;height:auto;filter:drop-shadow(0 40px 50px rgba(16,30,52,.28))}
+  .ws-list{position:relative;padding-left:34px}
+  .ws-list::before{content:"";position:absolute;left:7px;top:18vh;bottom:18vh;width:2px;background:var(--line)}
+  .ws-list .fill{position:absolute;left:7px;top:18vh;width:2px;height:0;background:var(--slate);transition:height .6s var(--ease)}
+  .ws{min-height:62vh;display:flex;flex-direction:column;justify-content:center;position:relative;opacity:.32;transition:opacity .5s}
+  .ws.on{opacity:1}
+  .ws::before{content:"";position:absolute;left:-33px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;
+    background:#fff;border:2px solid var(--line);transition:border-color .4s,background .4s}
+  .ws.on::before{border-color:var(--slate);background:var(--accent)}
+  .ws small{font-weight:700;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--slate)}
+  .ws h3{font-size:clamp(24px,2.3vw,32px);font-weight:700;letter-spacing:-.02em;line-height:1.15;margin-top:10px}
+  .ws p{color:var(--muted);font-size:17px;line-height:1.7;margin-top:14px;max-width:30em}
+  .ws .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .ws .tags span{font-size:13.5px;font-weight:700;color:var(--slate-d);background:var(--pale);border-radius:999px;padding:7px 13px}
+  .ws figure{display:none}
+
+  /* kreslicí telefon */
+  .dphone{width:min(310px,82%);aspect-ratio:9/18.6;background:#0d1320;border-radius:48px;padding:11px;position:relative;
+    box-shadow:0 0 0 2px #59616e inset,0 40px 60px -20px rgba(16,30,52,.45)}
+  #slotDesk{display:flex;align-items:center;justify-content:center}
+  .scr .dphone{height:100%;width:auto;max-width:100%}
+  .dphone::before{content:"";position:absolute;top:21px;left:50%;width:31%;height:24px;margin-left:-15.5%;border-radius:20px;background:#000;z-index:3}
+  .dscreen{height:100%;border-radius:38px;background:linear-gradient(180deg,#f4f8fd,#e6eef8);overflow:hidden;display:flex;flex-direction:column;padding:58px 18px 20px;position:relative}
+  .dscreen .brand{display:flex;align-items:center;gap:7px;font-weight:800;font-size:16px;color:var(--navy)}
+  .dscreen .brand svg{width:22px;height:22px;color:#2f7de1}
+  .dscreen h4{font-size:21px;font-weight:800;letter-spacing:-.02em;margin-top:18px;color:var(--navy)}
+  .dscreen .sub{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.45}
+  .pad2{position:relative;flex:1;min-height:150px;margin-top:16px;background:#fff;border:1.5px dashed #b9c8da;border-radius:18px;touch-action:none}
+  .pad2 canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none;border-radius:18px}
+  .pad2 .base{position:absolute;left:18px;right:18px;bottom:30%;border-bottom:1.5px solid #c9d5e4;pointer-events:none}
+  .pad2 .base::before{content:"×";position:absolute;left:0;bottom:2px;color:#9fb1c7;font-size:16px;font-weight:700}
+  .pad2 .hint{position:absolute;inset:0;display:grid;place-items:center;color:#8a9bb2;font-weight:600;font-size:14px;pointer-events:none;transition:opacity .3s;text-align:center;padding:0 20px}
+  .pad2.used .hint{opacity:0}
+  .dbtns{display:grid;grid-template-columns:1fr 1.6fr;gap:8px;margin-top:12px}
+  .dbtns button{font:inherit;font-weight:700;font-size:14px;border-radius:12px;padding:13px 8px;cursor:pointer;border:1.5px solid #cdd8e6;background:#fff;color:var(--navy)}
+  .dbtns .go{background:#1f6fe0;border-color:#1f6fe0;color:#fff;transition:opacity .2s}
+  .dbtns .go:disabled{opacity:.4;cursor:default}
+  .dmeta{font-size:11.5px;color:#7e8fa6;text-align:center;margin-top:10px;min-height:1.4em;font-variant-numeric:tabular-nums}
+  .ddone{position:absolute;inset:0;padding:58px 18px 20px;background:linear-gradient(180deg,#f4f8fd,#e6eef8);display:flex;flex-direction:column;
+    opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .4s,transform .5s var(--ease)}
+  .dscreen.signed .ddone{opacity:1;transform:none;pointer-events:auto}
+  .doc{background:#fff;border-radius:14px;padding:16px 16px 14px;margin-top:14px;box-shadow:0 10px 24px -14px rgba(16,30,52,.35)}
+  .doc i{display:block;height:6px;border-radius:3px;background:#e3eaf3;margin-bottom:7px}
+  .doc i:nth-child(2){width:86%}.doc i:nth-child(3){width:70%}
+  .doc img{display:block;height:58px;max-width:100%;margin:10px 0 0}
+  .doc .ln{border-top:1.5px solid #c9d5e4;padding-top:5px;font-size:11px;color:#7e8fa6;display:flex;justify-content:space-between}
+  .ddone .ok{display:flex;align-items:center;gap:8px;font-weight:700;color:#1c7a4a;font-size:14px;margin-top:16px}
+  .ddone .ok svg{width:20px;height:20px;background:#d7f0e1;border-radius:50%;padding:3px}
+  .ddone .dbtns{margin-top:auto}
+
+  @media(max-width:900px){
+    .walk-grid{grid-template-columns:1fr;margin-top:24px}
+    .walk-stage{display:none}
+    .ws-list{padding-left:0}
+    .ws-list::before,.ws-list .fill,.ws::before{display:none}
+    .ws{min-height:0;opacity:1;padding:40px 0;border-top:1px solid var(--line)}
+    .ws figure{display:grid;place-items:center;margin-top:26px}
+    .ws figure img{max-height:min(118vw,520px);width:auto;max-width:100%;filter:drop-shadow(0 30px 40px rgba(16,30,52,.25))}
+  }
+
   @media (prefers-reduced-motion:reduce){
     *{animation:none!important;transition:none!important}
     .hero h1 .ln > span,.fade-up,.chip,.ph-front,.ph-back{opacity:1;transform:none}.pin u{background:var(--accent)}.glare{display:none}
@@ -574,6 +644,67 @@
   </div>
 </section>
 
+<!-- ================= WALKTHROUGH (mobil) ================= -->
+<section class="sec walk" id="mobil">
+  <div class="wrap">
+    <div class="head rv">
+      <h2 class="h2">Takhle podpis vidí váš klient</h2>
+      <p class="lead">Šest obrazovek v&nbsp;prohlížeči telefonu. Žádná aplikace, žádné heslo. Ve třetím kroku si podpis prstem, perem nebo touchpadem můžete vyzkoušet rovnou tady.</p>
+    </div>
+    <div class="walk-grid">
+      <div class="walk-stage" aria-hidden="true">
+        <div class="scr on" data-s="1"><img src="img/m-odkaz.webp" alt="" width="733" height="1100" loading="lazy"></div>
+        <div class="scr" data-s="2"><img src="img/m-smlouva.webp" alt="" width="550" height="1100" loading="lazy"></div>
+        <div class="scr" data-s="3" id="slotDesk"></div>
+        <div class="scr" data-s="4"><img src="img/m-kod.webp" alt="" width="733" height="1100" loading="lazy"></div>
+        <div class="scr" data-s="5"><img src="img/m-ruka.webp" alt="" width="733" height="1100" loading="lazy"></div>
+        <div class="scr" data-s="6"><img src="img/phone-hotovo.webp" alt="" width="750" height="1000" loading="lazy"></div>
+      </div>
+      <div class="ws-list" role="list">
+        <span class="fill" id="wsFill"></span>
+        <div class="ws on" data-s="1" role="listitem"><small>Krok 1</small><h3>Otevře odkaz z&nbsp;SMS nebo e-mailu</h3>
+          <p>Podpis běží v&nbsp;prohlížeči na vaší adrese. Klient nic neinstaluje a nezakládá účet.</p>
+          <figure><img src="img/m-odkaz.webp" alt="Telefon s otevřenou stránkou esignature.cz a postupem Smlouva, Ověření, Dokončení" width="733" height="1100" loading="lazy"></figure></div>
+        <div class="ws" data-s="2" role="listitem"><small>Krok 2</small><h3>Přečte si smlouvu</h3>
+          <p>Celé PDF si zobrazí v&nbsp;telefonu. Než něco potvrdí, ví přesně, co podepisuje.</p>
+          <figure><img src="img/m-smlouva.webp" alt="Obrazovka Potvrzení podpisu s dokumentem Smlouva o dílo a tlačítkem Zobrazit" width="550" height="1100" loading="lazy"></figure></div>
+        <div class="ws" data-s="3" role="listitem"><small>Krok 3 · vyzkoušejte si to</small><h3>Podepíše se prstem</h3>
+          <p>Na telefonu prstem nebo perem, na notebooku touchpadem či myší. Kromě obrázku podpisu ukládáme i&nbsp;průběh tahů a čas, takže podpis má váhu důkazu.</p>
+          <div class="tags"><span>Prst</span><span>Pero</span><span>Touchpad</span><span>Myš</span></div>
+          <figure id="slotMob"></figure></div>
+        <div class="ws" data-s="4" role="listitem"><small>Krok 4</small><h3>Zadá kód z&nbsp;SMS</h3>
+          <p>Jednorázový kód potvrdí, že podepisuje majitel telefonu. Platí pět minut.</p>
+          <figure><img src="img/m-kod.webp" alt="Telefon s polem pro šestimístný SMS kód a číselnou klávesnicí" width="733" height="1100" loading="lazy"></figure></div>
+        <div class="ws" data-s="5" role="listitem"><small>Krok 5</small><h3>Potvrdí podpis</h3>
+          <p>Jedním tlačítkem. Smlouva se zapečetí, dostane časové razítko a jakákoli pozdější změna by byla vidět.</p>
+          <figure><img src="img/m-ruka.webp" alt="Ruka drží telefon s ověřovacím kódem a tlačítkem Potvrdit podpis" width="733" height="1100" loading="lazy"></figure></div>
+        <div class="ws" data-s="6" role="listitem"><small>Krok 6</small><h3>Hotovo, smlouva je v&nbsp;e-mailu</h3>
+          <p>Podepsané PDF s&nbsp;auditním protokolem dostanou všechny strany. Vy ho máte okamžitě v&nbsp;CRM.</p>
+          <figure><img src="img/phone-hotovo.webp" alt="Obrazovka Smlouva byla úspěšně podepsána s odkazem na podepsaný dokument" width="750" height="1000" loading="lazy"></figure></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dphone" id="dphone">
+    <div class="dscreen" id="dscreen">
+      <div class="brand"><svg><use href="#mark"/></svg>eSignature</div>
+      <h4>Podepište se</h4>
+      <p class="sub">Prstem, perem nebo touchpadem do pole níže.</p>
+      <div class="pad2" id="pad2"><canvas id="cv2" aria-label="Plocha pro podpis"></canvas><span class="base"></span><span class="hint">Podepište se sem</span></div>
+      <div class="dbtns"><button type="button" id="padClear">Smazat</button><button type="button" class="go" id="padGo" disabled>Vložit podpis</button></div>
+      <p class="dmeta" id="padMeta"></p>
+      <div class="ddone">
+        <div class="brand"><svg><use href="#mark"/></svg>eSignature</div>
+        <h4>Podpis je ve smlouvě</h4>
+        <div class="doc"><i></i><i></i><i></i><img id="padImg" alt="Váš nakreslený podpis"><div class="ln"><span>Podpis investora</span><span id="padTime"></span></div></div>
+        <p class="ok"><svg><use href="#check"/></svg>Další krok: kód z&nbsp;SMS</p>
+        <p class="dmeta" id="padMeta2"></p>
+        <div class="dbtns"><button type="button" id="padAgain">Znovu</button><button type="button" class="go" id="padNext">Pokračovat</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ================= CALCULATOR ================= -->
 <section class="sec" id="kalkulacka">
   <div class="wrap calc">
@@ -718,6 +849,56 @@
     m.className='ok-msg';m.textContent='Hotovo. V ostré verzi by protokol dorazil na '+dlMail.value.trim()+'.'};
   document.getElementById('newsForm').onsubmit=e=>{e.preventDefault();const m=document.getElementById('newsMsg');
     m.textContent=isMail(newsMail.value)?'Díky, jste přihlášeni (ukázka).':'Zadejte prosím platný e-mail.'};
+</script>
+<script>
+(()=>{
+  const sec=document.getElementById('mobil'); if(!sec) return;
+  const phone=document.getElementById('dphone'), desk=document.getElementById('slotDesk'), mob=document.getElementById('slotMob');
+  const mq=matchMedia('(max-width:900px)');
+  const place=()=>{(mq.matches?mob:desk).appendChild(phone);fit();};
+  /* aktivní krok podle scrollu */
+  const steps=[...sec.querySelectorAll('.ws')], scr=[...sec.querySelectorAll('.scr')], fill=document.getElementById('wsFill');
+  const setOn=n=>{steps.forEach(s=>s.classList.toggle('on',s.dataset.s==n));scr.forEach(s=>s.classList.toggle('on',s.dataset.s==n));
+    const a=steps[0],b=steps[n-1];fill.style.height=(b.offsetTop+b.offsetHeight/2-a.offsetTop-a.offsetHeight/2)+'px';};
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!mq.matches)setOn(+e.target.dataset.s)}),{rootMargin:'-48% 0px -48% 0px'});
+  steps.forEach(s=>io.observe(s));
+  /* kreslení */
+  const cv=document.getElementById('cv2'),pad=document.getElementById('pad2'),ctx=cv.getContext('2d');
+  const go=document.getElementById('padGo'),meta=document.getElementById('padMeta'),scrn=document.getElementById('dscreen');
+  let strokes=[],drawing=false,t0=0,dur=0;
+  function fit(){const r=cv.getBoundingClientRect();if(!r.width)return;const d=devicePixelRatio||1;
+    cv.width=r.width*d;cv.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);redraw();}
+  function redraw(){const r=cv.getBoundingClientRect();ctx.clearRect(0,0,r.width,r.height);
+    ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#16233a';
+    strokes.forEach(s=>{ctx.beginPath();s.forEach((p,i)=>{
+      if(!i){ctx.moveTo(p[0],p[1]);if(s.length==1){ctx.lineTo(p[0]+.1,p[1]);}}
+      else{const q=s[i-1];ctx.lineWidth=Math.max(1.6,3.4-Math.hypot(p[0]-q[0],p[1]-q[1])/9);
+        ctx.quadraticCurveTo(q[0],q[1],(q[0]+p[0])/2,(q[1]+p[1])/2);ctx.stroke();ctx.beginPath();ctx.moveTo((q[0]+p[0])/2,(q[1]+p[1])/2);}});
+      ctx.lineWidth=2.6;ctx.stroke();});}
+  const pt=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top,Math.round(performance.now()-t0)];};
+  const kind={touch:'prst',pen:'pero',mouse:'myš / touchpad'};let used='';
+  cv.addEventListener('pointerdown',e=>{e.preventDefault();if(!strokes.length)t0=performance.now();drawing=true;used=kind[e.pointerType]||e.pointerType;
+    try{cv.setPointerCapture(e.pointerId)}catch(_){}strokes.push([pt(e)]);pad.classList.add('used');redraw();});
+  cv.addEventListener('pointermove',e=>{if(!drawing)return;((e.getCoalescedEvents&&e.getCoalescedEvents().length)?e.getCoalescedEvents():[e]).forEach(c=>strokes[strokes.length-1].push(pt(c)));redraw();});
+  const end=()=>{if(!drawing)return;drawing=false;const s=strokes[strokes.length-1];dur=s[s.length-1][2];
+    const n=strokes.reduce((a,s)=>a+s.length,0);go.disabled=n<12;
+    meta.textContent=`${strokes.length} ${strokes.length==1?'tah':strokes.length<5?'tahy':'tahů'} · ${n} bodů · ${(dur/1000).toFixed(1).replace('.',',')} s · ${used}`;};
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  const clear=()=>{strokes=[];go.disabled=true;meta.textContent='';pad.classList.remove('used');scrn.classList.remove('signed');redraw();};
+  document.getElementById('padClear').onclick=clear;document.getElementById('padAgain').onclick=clear;
+  go.onclick=()=>{ /* oříznout podpis na obsah */
+    const xs=strokes.flat().map(p=>p[0]),ys=strokes.flat().map(p=>p[1]),m=8,d=devicePixelRatio||1;
+    const x=Math.max(0,Math.min(...xs)-m),y=Math.max(0,Math.min(...ys)-m),w=Math.max(...xs)-x+m,h=Math.max(...ys)-y+m;
+    const c=document.createElement('canvas');c.width=w*d;c.height=h*d;c.getContext('2d').drawImage(cv,x*d,y*d,w*d,h*d,0,0,w*d,h*d);
+    document.getElementById('padImg').src=c.toDataURL('image/png');
+    document.getElementById('padTime').textContent=new Date().toLocaleString('cs-CZ',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'});
+    document.getElementById('padMeta2').textContent='Uloženo do auditu: '+meta.textContent;scrn.classList.add('signed');};
+  document.getElementById('padNext').onclick=()=>{const t=steps[3];
+    t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'});};
+  addEventListener('resize',()=>{clearTimeout(fit.t);fit.t=setTimeout(fit,150)});
+  mq.addEventListener('change',place);place();
+  new ResizeObserver(fit).observe(pad);
+})();
 </script>
 </body>
 </html>
