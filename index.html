@@ -347,6 +347,8 @@
   .scr{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transform:translateY(26px) scale(.965);
     transition:opacity .6s var(--ease),transform .8s var(--ease);pointer-events:none}
   .scr.on{opacity:1;transform:none;pointer-events:auto}
+  .scr.on{z-index:2}
+  .scr:not(.on) *{pointer-events:none!important}
   .scr > img{max-height:100%;max-width:100%;width:auto;height:auto;filter:drop-shadow(0 40px 50px rgba(16,30,52,.28))}
   .ws-list{position:relative;padding-left:34px}
   .ws-list::before{content:"";position:absolute;left:7px;top:18vh;bottom:18vh;width:2px;background:var(--line)}
@@ -362,11 +364,43 @@
   .ws .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
   .ws .tags span{font-size:13.5px;font-weight:700;color:var(--slate-d);background:var(--pale);border-radius:999px;padding:7px 13px}
   .ws figure{display:none}
+  .ws .dphone p{max-width:none}
+  .ws .cdoc p{font-size:inherit;line-height:inherit;color:inherit;margin:0 0 4px}
+  .ws .cdoc .no{color:#7e8fa6;margin-bottom:8px}.ws .cdoc .amt{font-size:14px;color:var(--navy)}.ws .cdoc .stamp{font-size:8px;color:#b0671b;margin:0 0 10px;line-height:1.4}
+  .ws .dscreen .sub{font-size:13px;line-height:1.45;margin-top:4px}
+  .ws .dmeta{font-size:11.5px;line-height:1.4;margin-top:10px;color:#7e8fa6}
+  .ws .ddone .ok{font-size:14px;margin-top:16px;color:#1c7a4a;line-height:1.4}
 
   /* kreslicí telefon */
   .dphone{width:min(310px,82%);aspect-ratio:9/18.6;background:#0d1320;border-radius:48px;padding:11px;position:relative;
     box-shadow:0 0 0 2px #59616e inset,0 40px 60px -20px rgba(16,30,52,.45)}
-  #slotDesk{display:flex;align-items:center;justify-content:center}
+  .slot{display:flex!important;align-items:center;justify-content:center}
+  #cphone .dbtns{grid-template-columns:1fr 1fr}
+  .dbtns button{white-space:nowrap}
+  .cview{flex:1;min-height:0;margin-top:14px;overflow:auto;border-radius:14px;background:#cfd9e6;padding:10px;overscroll-behavior:contain;
+    box-shadow:inset 0 2px 6px rgba(16,30,52,.12)}
+  .cdoc{background:#fff;border-radius:6px;padding:16px 14px 14px;font-size:9.6px;line-height:1.5;color:#2a3442;box-shadow:0 4px 12px -4px rgba(16,30,52,.25)}
+  .cdoc .stamp{font-size:8px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#b0671b;background:#fdf1e1;border-radius:4px;padding:3px 6px;display:inline-block;margin-bottom:10px}
+  .cdoc h5{font-size:13px;font-weight:800;color:var(--navy);letter-spacing:-.01em}
+  .cdoc .no{color:#7e8fa6;margin-bottom:8px}
+  .cdoc h6{font-size:10px;font-weight:800;color:var(--navy);margin:9px 0 2px}
+  .cdoc p{margin:0 0 4px}
+  .cdoc b{color:var(--navy)}
+  .cdoc .amt{font-size:14px;font-weight:800;color:var(--navy)}
+  .sigrow{margin-top:12px}
+  .sigslot{height:46px;border-bottom:1.2px solid #9fb1c7;display:flex;align-items:flex-end;justify-content:flex-start;padding-bottom:3px;position:relative}
+  .sigslot span{font-size:9px;font-weight:700;color:#b0671b;background:#fdf1e1;border-radius:4px;padding:2px 6px;margin-bottom:4px}
+  .sigslot img{max-height:42px;max-width:70%}
+  .sigslot.done span{color:#1c7a4a;background:#dcf2e5;position:absolute;right:0;bottom:6px}
+  .sigrow small{display:block;font-size:8.5px;color:#7e8fa6;margin-top:3px}
+  .docdlg{margin:auto;border:none;border-radius:20px;padding:0;width:min(640px,94vw);max-height:90vh;background:#cfd9e6;box-shadow:0 40px 90px -30px rgba(10,20,40,.6)}
+  .docdlg::backdrop{background:rgba(14,24,42,.6);backdrop-filter:blur(4px)}
+  .docdlg #docDlgBody{padding:22px;overflow:auto;max-height:90vh}
+  .docdlg .cdoc{font-size:14px;padding:34px 32px 28px}
+  .docdlg .cdoc .stamp{font-size:11px}.docdlg .cdoc h5{font-size:22px}.docdlg .cdoc h6{font-size:14px;margin-top:16px}
+  .docdlg .cdoc .amt{font-size:22px}.docdlg .sigslot{height:70px}.docdlg .sigslot img{max-height:64px}
+  .docdlg .sigslot span{font-size:12px}.docdlg .sigrow small{font-size:12px}
+  .docdlg .x{position:absolute;top:10px;right:12px;width:40px;height:40px;border-radius:12px;border:none;background:#fff;font-size:24px;line-height:1;cursor:pointer;color:var(--navy);z-index:2}
   .scr .dphone{height:100%;width:auto;max-width:100%}
   .dphone::before{content:"";position:absolute;top:21px;left:50%;width:31%;height:24px;margin-left:-15.5%;border-radius:20px;background:#000;z-index:3}
   .dscreen{height:100%;border-radius:38px;background:linear-gradient(180deg,#f4f8fd,#e6eef8);overflow:hidden;display:flex;flex-direction:column;padding:58px 18px 20px;position:relative}
@@ -654,8 +688,8 @@
     <div class="walk-grid">
       <div class="walk-stage" aria-hidden="true">
         <div class="scr on" data-s="1"><img src="img/m-odkaz.webp" alt="" width="733" height="1100" loading="lazy"></div>
-        <div class="scr" data-s="2"><img src="img/m-smlouva.webp" alt="" width="550" height="1100" loading="lazy"></div>
-        <div class="scr" data-s="3" id="slotDesk"></div>
+        <div class="scr slot" data-s="2" id="slotDesk2"></div>
+        <div class="scr slot" data-s="3" id="slotDesk"></div>
         <div class="scr" data-s="4"><img src="img/m-kod.webp" alt="" width="733" height="1100" loading="lazy"></div>
         <div class="scr" data-s="5"><img src="img/m-ruka.webp" alt="" width="733" height="1100" loading="lazy"></div>
         <div class="scr" data-s="6"><img src="img/phone-hotovo.webp" alt="" width="750" height="1000" loading="lazy"></div>
@@ -666,8 +700,8 @@
           <p>Podpis běží v&nbsp;prohlížeči na vaší adrese. Klient nic neinstaluje a nezakládá účet.</p>
           <figure><img src="img/m-odkaz.webp" alt="Telefon s otevřenou stránkou esignature.cz a postupem Smlouva, Ověření, Dokončení" width="733" height="1100" loading="lazy"></figure></div>
         <div class="ws" data-s="2" role="listitem"><small>Krok 2</small><h3>Přečte si smlouvu</h3>
-          <p>Celé PDF si zobrazí v&nbsp;telefonu. Než něco potvrdí, ví přesně, co podepisuje.</p>
-          <figure><img src="img/m-smlouva.webp" alt="Obrazovka Potvrzení podpisu s dokumentem Smlouva o dílo a tlačítkem Zobrazit" width="550" height="1100" loading="lazy"></figure></div>
+          <p>Náhled smlouvy vidí hned na první obrazovce, s&nbsp;jeho jménem a částkou. Než cokoli potvrdí, ví přesně, co podepisuje. Celou smlouvu si může otevřít i&nbsp;na celou obrazovku.</p>
+          <figure id="slotMob2"></figure></div>
         <div class="ws" data-s="3" role="listitem"><small>Krok 3 · vyzkoušejte si to</small><h3>Podepíše se prstem</h3>
           <p>Na telefonu prstem nebo perem, na notebooku touchpadem či myší. Kromě obrázku podpisu ukládáme i&nbsp;průběh tahů a čas, takže podpis má váhu důkazu.</p>
           <div class="tags"><span>Prst</span><span>Pero</span><span>Touchpad</span><span>Myš</span></div>
@@ -684,6 +718,32 @@
       </div>
     </div>
   </div>
+
+  <div class="dphone" id="cphone">
+    <div class="dscreen">
+      <div class="brand"><svg><use href="#mark"/></svg>eSignature</div>
+      <h4>Smlouva k podpisu</h4>
+      <p class="sub">Smlouva o investici · 250&nbsp;000 Kč</p>
+      <div class="cview"><article class="cdoc" id="cdoc">
+          <p class="stamp">Ukázka · nejde o skutečnou smlouvu</p>
+          <h5>Smlouva o investici</h5>
+          <p class="no">č. 2026/0142</p>
+          <p><b>Investor:</b> Jan Novák, nar. 1. 1. 1980, Dlouhá 12, 110 00 Praha 1</p>
+          <p><b>Příjemce:</b> Ukázková energetická s.r.o., IČO 00000000</p>
+          <h6>1. Předmět smlouvy</h6>
+          <p>Investor poskytuje příjemci peněžní prostředky na projekt „Fotovoltaická elektrárna Ukázka“ za podmínek této smlouvy.</p>
+          <h6>2. Výše investice</h6>
+          <p class="amt">250&nbsp;000 Kč</p>
+          <h6>3. Platba</h6>
+          <p>Investor uhradí částku do 3 dnů od podpisu z&nbsp;účtu vedeného na své jméno. Variabilní symbol: 20260142.</p>
+          <h6>4. Podpis</h6>
+          <p>Smlouva se uzavírá elektronicky. Podpis je ověřen SMS kódem a dokument je opatřen elektronickou pečetí a časovým razítkem.</p>
+          <div class="sigrow"><div class="sigslot"><img alt="Podpis investora" hidden><span>Čeká na podpis</span></div><small>Jan Novák, investor</small></div>
+        </article></div>
+      <div class="dbtns"><button type="button" id="docFull">Celá smlouva</button><button type="button" class="go" id="docNext">K podpisu</button></div>
+    </div>
+  </div>
+  <dialog class="docdlg" id="docDlg" aria-label="Náhled smlouvy"><button type="button" class="x" id="docClose" aria-label="Zavřít náhled">×</button><div id="docDlgBody"></div></dialog>
 
   <div class="dphone" id="dphone">
     <div class="dscreen" id="dscreen">
@@ -855,7 +915,15 @@
   const sec=document.getElementById('mobil'); if(!sec) return;
   const phone=document.getElementById('dphone'), desk=document.getElementById('slotDesk'), mob=document.getElementById('slotMob');
   const mq=matchMedia('(max-width:900px)');
-  const place=()=>{(mq.matches?mob:desk).appendChild(phone);fit();};
+  const cphone=document.getElementById('cphone'),desk2=document.getElementById('slotDesk2'),mob2=document.getElementById('slotMob2');
+  const place=()=>{(mq.matches?mob:desk).appendChild(phone);(mq.matches?mob2:desk2).appendChild(cphone);fit();};
+  const dlg=document.getElementById('docDlg'),dlgBody=document.getElementById('docDlgBody');
+  document.getElementById('docFull').onclick=()=>{dlgBody.innerHTML='';const c=document.getElementById('cdoc').cloneNode(true);c.removeAttribute('id');dlgBody.appendChild(c);
+    if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');};
+  document.getElementById('docClose').onclick=()=>dlg.close();
+  dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+  const goStep=i=>steps[i].scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'});
+  document.getElementById('docNext').onclick=()=>goStep(2);
   /* aktivní krok podle scrollu */
   const steps=[...sec.querySelectorAll('.ws')], scr=[...sec.querySelectorAll('.scr')], fill=document.getElementById('wsFill');
   const setOn=n=>{steps.forEach(s=>s.classList.toggle('on',s.dataset.s==n));scr.forEach(s=>s.classList.toggle('on',s.dataset.s==n));
@@ -884,17 +952,17 @@
     const n=strokes.reduce((a,s)=>a+s.length,0);go.disabled=n<12;
     meta.textContent=`${strokes.length} ${strokes.length==1?'tah':strokes.length<5?'tahy':'tahů'} · ${n} bodů · ${(dur/1000).toFixed(1).replace('.',',')} s · ${used}`;};
   cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
-  const clear=()=>{strokes=[];go.disabled=true;meta.textContent='';pad.classList.remove('used');scrn.classList.remove('signed');redraw();};
+  const clear=()=>{document.querySelectorAll('#cdoc .sigslot').forEach(sl=>{const im=sl.querySelector('img');im.hidden=true;im.removeAttribute('src');sl.classList.remove('done');sl.querySelector('span').textContent='Čeká na podpis';});strokes=[];go.disabled=true;meta.textContent='';pad.classList.remove('used');scrn.classList.remove('signed');redraw();};
   document.getElementById('padClear').onclick=clear;document.getElementById('padAgain').onclick=clear;
   go.onclick=()=>{ /* oříznout podpis na obsah */
     const xs=strokes.flat().map(p=>p[0]),ys=strokes.flat().map(p=>p[1]),m=8,d=devicePixelRatio||1;
     const x=Math.max(0,Math.min(...xs)-m),y=Math.max(0,Math.min(...ys)-m),w=Math.max(...xs)-x+m,h=Math.max(...ys)-y+m;
     const c=document.createElement('canvas');c.width=w*d;c.height=h*d;c.getContext('2d').drawImage(cv,x*d,y*d,w*d,h*d,0,0,w*d,h*d);
-    document.getElementById('padImg').src=c.toDataURL('image/png');
+    const url=c.toDataURL('image/png');document.getElementById('padImg').src=url;
+    document.querySelectorAll('#cdoc .sigslot').forEach(sl=>{const im=sl.querySelector('img');im.src=url;im.hidden=false;sl.classList.add('done');sl.querySelector('span').textContent='Podepsáno';});
     document.getElementById('padTime').textContent=new Date().toLocaleString('cs-CZ',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'});
     document.getElementById('padMeta2').textContent='Uloženo do auditu: '+meta.textContent;scrn.classList.add('signed');};
-  document.getElementById('padNext').onclick=()=>{const t=steps[3];
-    t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'});};
+  document.getElementById('padNext').onclick=()=>goStep(3);
   addEventListener('resize',()=>{clearTimeout(fit.t);fit.t=setTimeout(fit,150)});
   mq.addEventListener('change',place);place();
   new ResizeObserver(fit).observe(pad);
