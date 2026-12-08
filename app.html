@@ -431,12 +431,14 @@ $('btn-verify').onclick=()=>{
 /* ---------- přihlášení ---------- */
 $('btn-login').onclick=()=>{
   if(!mark('loginEmail',ES.isEmail(val('loginEmail'))))return;
-  const c=ES.company,ok=c&&c.contact.email===val('loginEmail').toLowerCase();
+  const ok=!!ES.userFor(val('loginEmail'));
   $('login-none').hidden=!!ok;if(!ok)return;
   $('lc-target').textContent=val('loginEmail');lcCode.clear();$('btn-lc').disabled=true;go('logincode');startTimer('lc');
 };
 const lcCode=buildCode('code-lc',6,f=>$('btn-lc').disabled=!f);
-$('btn-lc').onclick=()=>{ES.login(val('loginEmail').toLowerCase());location.href='dashboard.html';};
+$('btn-lc').onclick=()=>{const em=val('loginEmail').toLowerCase(),c=ES.company,t=(c.team||[]).find(x=>x.email===em);
+  if(t&&!t.joinedAt){t.joinedAt=Date.now();ES.setCompany(c);}
+  ES.login(em);location.href='dashboard.html';};
 
 if(location.hash==='#login'){const c=ES.company;if(c){$('loginEmail').value=c.contact.email;}go('login');}else go('company');
 </script>

@@ -125,7 +125,17 @@
       d.syncLog = d.syncLog.slice(0, 200); save(d);
     },
     /* ukázkový ceník – skutečné ceny teprve rozhodneme */
-    PRICING: { plan: 'Start', monthly: 990, included: 20, perSign: 39, perSms: 2, vat: 21, demo: true },
+    PRICING: {
+      plans: { start: { name: 'Start', monthly: 0, included: 5, perSign: 39 }, profi: { name: 'Profi', monthly: 490, included: Infinity, perSign: 0 } },
+      perSms: 2, vat: 21, demo: true },
+    planOf(c) { return String((c && c.plan) || 'start').toLowerCase() === 'profi' ? 'profi' : 'start'; },
+    /* uživatelé firmy: správce (kontakt z registrace) a obchodníci v company.team */
+    userFor(email) {
+      const c = load().company; email = String(email || '').toLowerCase(); if (!c || !email) return null;
+      if (c.contact.email === email) return { first: c.contact.first, last: c.contact.last, email, phone: c.contact.phone, role: 'owner' };
+      const t = (c.team || []).find(x => x.email === email); return t ? Object.assign({}, t, { role: 'agent' }) : null;
+    },
+    get me() { const d = load(); return d.session ? this.userFor(d.session.email) : null; },
     get session() { return load().session || null; },
     login(email) { const d = load(); d.session = { email, at: Date.now() }; save(d); },
     logout() { const d = load(); delete d.session; save(d); },

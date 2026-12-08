@@ -283,6 +283,28 @@
   .inv h2{font-size:22px}.inv .two{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:20px}
   .inv em{display:block;font-style:normal;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin-bottom:6px}
   .inv .ph2{color:var(--amber);background:var(--amber-bg);border-radius:6px;padding:1px 6px;font-size:12.5px}
+  .idimgs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  .idimgs figure{margin:0;background:#f4f7fb;border-radius:12px;overflow:hidden;aspect-ratio:1.58;position:relative}
+  .idimgs img{width:100%;height:100%;object-fit:contain;display:block}
+  .idimgs figcaption{position:absolute;left:8px;bottom:8px;background:rgba(19,26,36,.7);color:#fff;font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 9px}
+  .idimgs figure.miss::before{content:"Fotka je jen v prohlížeči zákazníka";position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);font-size:12.5px;text-align:center;padding:10px}
+  .card.review{border-color:#f1d9a8;background:#fffaf0}
+  @media(max-width:560px){.idimgs{grid-template-columns:1fr}}
+  .team{list-style:none;margin-top:14px}
+  .team li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line2)}
+  .team li:first-child{border-top:0}
+  .team .av{width:36px;height:36px;border-radius:50%;background:var(--mint-soft);color:var(--green-h);display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+  .team li div{flex:1;min-width:0}.team b{display:block;font-size:14.5px}.team small{color:var(--soft);font-size:12.5px;word-break:break-word}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1.4fr auto;gap:8px;margin-top:14px}
+  @media(max-width:700px){.row3{grid-template-columns:1fr 1fr}.row3 .btn{grid-column:1/-1}.team li{flex-wrap:wrap}.team li div{flex:1 1 calc(100% - 48px)}.team li .tag{margin-left:48px}}
+  .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:14px}
+  .plan .tag{white-space:nowrap}
+  .plan{border:1.5px solid var(--line);border-radius:16px;padding:16px}
+  .plan.cur{border-color:var(--green);background:var(--mint-tint)}
+  .plan .ph3{display:flex;justify-content:space-between;align-items:center;gap:8px}.plan .ph3 b{font-size:16px}
+  .plan .big{font-size:24px}.plan .big small{font-size:12.5px;color:var(--soft);font-weight:600}
+  .plan ul{list-style:none;margin:8px 0 12px;font-size:13px;color:var(--muted);line-height:1.7}
+  @media(max-width:560px){.plans{grid-template-columns:1fr}}
   .demo-note{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:700;color:var(--amber);background:var(--amber-bg);border-radius:999px;padding:4px 10px}
   @media(max-width:900px){.cfg{grid-template-columns:1fr}.inv{padding:20px 16px}.inv .two{grid-template-columns:1fr}}
   @media print{aside.nav,.crumb,.top .btn,.toast{display:none!important}.shell{display:block}main{padding:0}body{background:#fff}}
@@ -392,7 +414,8 @@
 /* ---------- přístup ---------- */
 const C0=ES.company,SES=ES.session;
 if(!C0){location.replace('app.html');}
-else if(!SES||SES.email!==C0.contact.email){location.replace('app.html#login');}
+else if(!ES.me){location.replace('app.html#login');}
+const ME=ES.me||{},OWNER=ME.role==='owner';
 
 const $=s=>document.querySelector(s),esc=ES.esc,main=$('#main');
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200);};
@@ -400,10 +423,11 @@ const NEXT={thanks:'Poděkování a návrat na web',redirect:'Přesměrování n
 const SAMPLE_NAME='Smlouva o koupi dluhopisu (ukázka)';
 
 function paintMe(){const c=ES.company;if(!c)return;
-  $('#meAv').textContent=(c.contact.first[0]||'')+(c.contact.last[0]||'');$('#meFirm').textContent=c.name;$('#meMail').textContent=c.contact.email;
+  $('#meAv').textContent=(ME.first[0]||'')+(ME.last[0]||'');$('#meFirm').textContent=c.name;$('#meMail').textContent=ME.email+(OWNER?'':' · obchodník');
+  if(!OWNER)document.querySelectorAll('#menu [data-view=apps],#menu [data-view=billing],#menu [data-view=firm]').forEach(b=>b.parentElement.hidden=true);
   const n=ES.docs.length;$('#cntDocs').hidden=!n;$('#cntDocs').textContent=n;}
 $('#logout').onclick=()=>{ES.logout();location.href='app.html#login';};
-document.querySelectorAll('[data-act="new"]').forEach(b=>b.onclick=()=>route('doc'));
+document.querySelectorAll('[data-act="new"]').forEach(b=>{if(OWNER)b.onclick=()=>route('doc');else{b.innerHTML='<svg class="ic"><use href="#i-phone"/></svg>Podpis po telefonu';b.onclick=()=>route('phone');}});
 document.querySelectorAll('#menu button').forEach(b=>b.onclick=()=>route(b.dataset.view));
 
 /* ---------- router ---------- */
@@ -417,7 +441,8 @@ addEventListener('storage',e=>{if(e.key!=='esig2')return;const v=(location.hash.
 function render(){
   if(!ES.company)return;
   clearInterval(phTimer);
-  const [view,arg]=(location.hash.slice(1)||'home').split('/');
+  let [view,arg]=(location.hash.slice(1)||'home').split('/');
+  if(!OWNER&&['apps','billing','firm','doc'].includes(view)){view=view==='doc'?'docs':'home';arg=undefined;}
   document.querySelectorAll('#menu button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.view===(view==='doc'?'docs':view==='k'?'signed':view)));
   document.querySelectorAll('#menu button[aria-current]').forEach(b=>b.setAttribute('aria-current','page'));
   paintMe();
@@ -431,15 +456,17 @@ function vHome(){
   const signed=k.filter(x=>x.status!=='draft').length,paid=k.filter(x=>x.status==='paid').length,wait=k.filter(x=>x.status==='signed'&&x.payment).length;
   const step=(done,n,t,s,btn)=>`<li class="${done?'done':''}"><span class="n">${done?'<svg><use href="#i-check"/></svg>':n}</span><div><b>${t}</b><small>${s}</small></div>${!done&&btn?btn:''}</li>`;
   main.innerHTML=`
-  <div class="top"><div><h1>Dobrý den, ${esc(c.contact.first)}</h1><p class="sub">${esc(c.name)} · IČO ${esc(c.ico)}</p></div>
-    <button class="btn" onclick="route('doc')"><svg class="ic"><use href="#i-plus"/></svg>Nový dokument</button></div>
+  <div class="top"><div><h1>Dobrý den, ${esc(ME.first)}</h1><p class="sub">${esc(c.name)} · IČO ${esc(c.ico)}</p></div>
+    ${OWNER?`<button class="btn" onclick="route('doc')"><svg class="ic"><use href="#i-plus"/></svg>Nový dokument</button>`:`<button class="btn" onclick="route('phone')"><svg class="ic"><use href="#i-phone"/></svg>Podpis po telefonu</button>`}</div>
   <div class="stats">
     <div class="stat"><small>Dokumenty</small><b>${d.length}</b></div>
     <div class="stat"><small>Podepsáno</small><b>${signed}</b></div>
     <div class="stat"><small>Čeká na platbu</small><b>${wait}</b></div>
     <div class="stat"><small>Zaplaceno</small><b>${paid}</b></div>
   </div>
-  <div class="card">
+  ${OWNER?'':`<div class="card"><h2>Vítejte v týmu ${esc(c.name)}</h2><p>Během hovoru pošlete zákazníkovi smlouvu v sekci Po telefonu a uvidíte živě, jak ji vyplňuje.</p>
+    <div class="rowbtns"><button class="btn" onclick="route('phone')">Otevřít Po telefonu</button></div></div>`}
+  <div class="card"${OWNER?'':' hidden'}>
     <h2>Jak začít</h2><p>Tři kroky a vaši zákazníci můžou podepisovat online.</p>
     <ol class="todo">
       ${step(true,1,'Firma je zaregistrovaná','Fakturační údaje máme, můžete je upravit v sekci Firma.')}
@@ -454,10 +481,11 @@ function vHome(){
 function docLine(x){
   const f=x.fields.length;
   return `<div class="doc"><span class="fi">${x.kind==='pdf'?'PDF':'VZOR'}</span>
-    <div><b>${esc(x.name)}</b><small>${f} ${f<5?'údaje':'údajů'} od zákazníka · po podpisu: ${esc(NEXT[x.next.type])} · ${ES.fmtDate(x.createdAt)}</small></div>
+    <div><b>${esc(x.name)}</b>${x.active===false?' <span class="tag am">Pozastaveno</span>':''}<small>${f} ${f<5?'údaje':'údajů'} od zákazníka · po podpisu: ${esc(NEXT[x.next.type])} · ${ES.fmtDate(x.createdAt)}</small></div>
     <div class="acts"><button class="btn sm" onclick="showLink('${x.id}')"><svg class="ic"><use href="#i-link"/></svg>Odkaz</button>
-      <button class="btn sm line" onclick="route('doc','${x.id}')">Upravit</button>
-      <button class="btn sm danger" onclick="delDoc('${x.id}')">Smazat</button></div></div>`;
+      ${OWNER?`<button class="btn sm line" onclick="route('doc','${x.id}')">Upravit</button>
+      <button class="btn sm line" onclick="toggleDoc('${x.id}')">${x.active===false?'Zapnout':'Pozastavit'}</button>
+      <button class="btn sm danger" onclick="delDoc('${x.id}')">Smazat</button>`:''}</div></div>`;
 }
 function vDocs(){
   const d=ES.docs;
@@ -501,6 +529,7 @@ async function vDoc(arg){
     <section class="card"><div class="sec-h"><span class="num">2</span><div><h2>Co vyplní zákazník</h2><p>Klikněte na údaje, které potřebujete. Doplníme je do hlavičky smlouvy jako smluvní stranu.</p></div></div>
       <div class="tiles" id="tiles"></div>
       <div class="addf"><input class="inp" id="cfLabel" placeholder="Vlastní údaj, např. Číslo zakázky"><button class="btn line" id="cfAdd"><svg class="ic"><use href="#i-plus"/></svg>Přidat</button></div>
+      <label class="ck" style="margin-top:16px"><input type="checkbox" id="dIdPhoto"${draft.idPhoto?' checked':''}>Zákazník vyfotí doklad totožnosti (přední a zadní stranu). Zkontrolujete ho v Podepsaných smlouvách.</label>
       <div class="hdrpv" aria-label="Náhled hlavičky smlouvy"><div class="pg" id="hdrPv"></div></div>
     </section>
 
@@ -519,6 +548,7 @@ async function vDoc(arg){
   paintFile();paintTiles();paintNext();
   $('#dName').oninput=e=>{draft.name=e.target.value;paintHdr();};
   $('#dCopy').oninput=e=>draft.copyTo=e.target.value.trim();
+  $('#dIdPhoto').onchange=e=>{draft.idPhoto=e.target.checked;};
   $('#cfAdd').onclick=addCustom;$('#cfLabel').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addCustom();}};
   document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{draft.next.type=b.dataset.next;paintNext();});
   $('#dSave').onclick=saveDoc;
@@ -656,7 +686,10 @@ document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{
 function vSigned(){
   const k=ES.contracts;
   const st={signed:['Podepsáno','bl'],paid:['Zaplaceno','ok'],wait:['Čeká na platbu','am']};
+  const rv=k.filter(x=>x.idDoc&&x.idDoc.status==='review');
   main.innerHTML=`<div class="top"><div><h1>Podepsané smlouvy</h1><p class="sub">Každý podpis přes vaše odkazy, se stavem platby.</p></div></div>
+  ${rv.length?`<div class="card review" style="margin-bottom:20px"><h2>Ke kontrole: ${rv.length} ${rv.length===1?'doklad':rv.length<5?'doklady':'dokladů'}</h2><p class="sub" style="margin-top:4px">Zákazníci nahráli fotku dokladu. Porovnejte ji s údaji ve smlouvě.</p>
+    <div class="rowbtns">${rv.map(x=>`<button class="btn sm line" onclick="route('k','${x.id}')">${esc(x.number)} · ${esc(x.data.jmeno)}</button>`).join('')}</div></div>`:''}
   ${k.length?`<div class="card" style="padding:8px 8px 0;overflow-x:auto"><table class="list"><thead><tr><th>Číslo</th><th>Zákazník</th><th>Dokument</th><th>Podepsáno</th><th>Částka</th><th>Stav</th></tr></thead><tbody>
     ${k.map(x=>{const s=x.status==='signed'&&x.payment?st.wait:st[x.status]||st.signed;
       return `<tr class="rowlink" tabindex="0" onclick="route('k','${x.id}')" onkeydown="if(event.key==='Enter')route('k','${x.id}')"><td>${esc(x.number)}</td><td><b>${esc(x.data&&x.data.jmeno)}</b></td><td>${esc(x.docName)}</td><td>${ES.fmtDate(x.signedAt)}</td><td>${x.payment?kc(x.payment.amount):'–'}</td><td><span class="tag ${s[1]}">${s[0]}</span></td></tr>`}).join('')}
@@ -677,7 +710,7 @@ function vPhone(rid){
     <p>Pak tady během hovoru zadáte jméno a telefon zákazníka a on smlouvu podepíše v mobilu, zatímco jste spolu na telefonu.</p>
     <div class="btns"><button class="btn" onclick="route('doc')">Nahrát dokument</button></div></div>`;return;}
   phReq=rid?ES.request(rid):null;
-  const reqs=ES.requests;
+  const reqs=ES.requests.filter(r=>OWNER||r.createdBy===ME.email);
   main.innerHTML=`<div class="top"><div><h1>Prodej po telefonu</h1><p class="sub">Během hovoru pošlete zákazníkovi SMS s odkazem. Údaje předvyplníte, on jen zkontroluje a podepíše.</p></div></div>
   <div class="ph">
     <section class="card"><h2>Nový podpis</h2>
@@ -709,7 +742,7 @@ function vPhone(rid){
     if(!okN||!okT||!okM)return;
     const data={jmeno:n,telefon:t};if(m)data.email=m;
     document.querySelectorAll('#pExtra input').forEach(i=>{if(i.value.trim())data[i.dataset.k]=i.value.trim();});
-    const r={id:ES.uid('r'),docId:$('#pDoc').value,data,createdAt:Date.now(),status:'sent',log:{sent:Date.now()},agent:c.contact.first+' '+c.contact.last};
+    const r={id:ES.uid('r'),docId:$('#pDoc').value,data,createdAt:Date.now(),status:'sent',log:{sent:Date.now()},agent:ME.first+' '+ME.last,createdBy:ME.email};
     ES.saveRequest(r);toast('SMS odeslána (ukázka)');route('phone',r.id);
   };
   paintPhoneLive();
@@ -838,14 +871,16 @@ function vApps(){
 }
 
 /* ---------- fakturace ---------- */
+const planName=k=>ES.PRICING.plans[k].name;
 function usage(ym){
   const inM=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')===ym;};
   const signs=ES.contracts.filter(k=>inM(k.signedAt)).length,sms=ES.requests.filter(r=>inM(r.createdAt)).length;
-  const P=ES.PRICING,extra=Math.max(0,signs-P.included);
-  const lines=[[`Tarif ${P.plan}, měsíční paušál (${P.included} podpisů v ceně)`,P.monthly],
-    [`Podpisy nad rámec tarifu: ${extra} × ${P.perSign} Kč`,extra*P.perSign],[`SMS s odkazem při prodeji po telefonu: ${sms} × ${P.perSms} Kč`,sms*P.perSms]];
+  const P=ES.PRICING,pk=ES.planOf(ES.company),T=P.plans[pk],unl=T.included===Infinity,extra=unl?0:Math.max(0,signs-T.included);
+  const lines=[[`Tarif ${T.name}, měsíční paušál (${unl?'neomezeně podpisů':T.included+' podpisů v ceně'})`,T.monthly]];
+  if(!unl)lines.push([`Podpisy nad rámec tarifu: ${extra} × ${T.perSign} Kč`,extra*T.perSign]);
+  lines.push([`SMS s odkazem při prodeji po telefonu: ${sms} × ${P.perSms} Kč`,sms*P.perSms]);
   const base=lines.reduce((a,l)=>a+l[1],0),vat=Math.round(base*P.vat)/100;
-  return {signs,sms,extra,lines,base,vat,total:base+vat};
+  return {signs,sms,extra,lines,base,vat,total:base+vat,T,unl,pk};
 }
 const ymNow=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');};
 const ymName=ym=>new Date(ym+'-01').toLocaleDateString('cs-CZ',{month:'long',year:'numeric'});
@@ -854,23 +889,29 @@ function vBilling(arg){
   if(arg){return vInvoice(arg);}
   const now=ymNow(),u=usage(now),months=[];
   for(let d=new Date(c.createdAt);;d.setMonth(d.getMonth()+1)){const ym=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');months.unshift(ym);if(ym===now||months.length>24)break;}
-  main.innerHTML=`<div class="top"><div><h1>Fakturace</h1><p class="sub">Za eSignature platíte měsíčně. Fakturu posíláme na ${esc(c.contact.email)}.</p></div></div>
+  const planCard=k=>{const T=P.plans[k],cur=k===u.pk,unl=T.included===Infinity;
+    return `<div class="plan${cur?' cur':''}"><div class="ph3"><b>${esc(T.name)}</b>${cur?'<span class="tag ok">Váš tarif</span>':''}</div>
+      <p class="big">${T.monthly?kc(T.monthly):'Zdarma'}${T.monthly?' <small>měsíčně bez DPH</small>':''}</p>
+      <ul><li>${unl?'Neomezeně podpisů':T.included+' podpisů měsíčně'} včetně SMS kódu</li>${unl?'':`<li>Další podpis ${kc(T.perSign)}</li>`}<li>SMS s odkazem po telefonu ${kc(P.perSms)}</li></ul>
+      ${cur?'':`<button class="btn ${k==='profi'?'':'line'} sm" onclick="setPlan('${k}')">Přejít na ${esc(T.name)}</button>`}</div>`;};
+  main.innerHTML=`<div class="top"><div><h1>Fakturace</h1><p class="sub">Za eSignature platíte měsíčně. Fakturu posíláme na ${esc(c.contact.email)}.</p></div>${P.demo?'<span class="demo-note">Ukázkový ceník</span>':''}</div>
   <div class="grid2">
-    <section class="card"><h2>Váš tarif</h2>${P.demo?' <span class="demo-note">Ukázkový ceník</span>':''}
-      <p class="big">${kc(P.monthly)} <small style="font-size:14px;color:var(--soft);font-weight:600">měsíčně bez DPH</small></p>
-      <dl class="kv"><dt>Tarif</dt><dd>${esc(P.plan)}</dd><dt>V ceně</dt><dd>${P.included} podpisů měsíčně včetně SMS kódu</dd><dt>Další podpis</dt><dd>${kc(P.perSign)}</dd><dt>SMS s odkazem</dt><dd>${kc(P.perSms)}</dd></dl></section>
+    <section class="card"><h2>Tarify</h2><div class="plans">${planCard('start')}${planCard('profi')}</div>
+      <p class="sub" style="margin-top:12px">Tarif změníte kdykoli. Platí od dalšího měsíce, v ukázce hned.</p></section>
     <section class="card"><h2>${esc(ymName(now))}</h2>
-      <p class="sub" style="margin-top:6px">${u.signs} z ${P.included} podpisů v tarifu${u.extra?`, ${u.extra} nad rámec`:''}</p>
-      <div class="meter${u.signs>P.included?' over':''}"><span style="width:${Math.min(100,u.signs/P.included*100)}%"></span></div>
+      <p class="sub" style="margin-top:6px">${u.signs} ${u.unl?'podpisů, tarif bez omezení':`z ${u.T.included} podpisů v tarifu${u.extra?`, ${u.extra} nad rámec`:''}`}</p>
+      ${u.unl?'':`<div class="meter${u.signs>u.T.included?' over':''}"><span style="width:${Math.min(100,u.signs/u.T.included*100)}%"></span></div>`}
       <table class="lines">${u.lines.filter(l=>l[1]||l[0].startsWith('Tarif')).map(l=>`<tr><td>${esc(l[0])}</td><td>${kc(l[1])}</td></tr>`).join('')}
-        <tr><td>DPH ${P.vat} %</td><td>${kc(u.vat)}</td></tr><tr class="sum"><td>Odhad faktury</td><td>${kc(u.total)}</td></tr></table></section>
+        <tr><td>DPH ${P.vat} %</td><td>${kc(u.vat)}</td></tr><tr class="sum"><td>Odhad faktury</td><td>${kc(u.total)}</td></tr></table>
+      ${u.pk==='start'&&u.extra*u.T.perSign>P.plans.profi.monthly?`<p class="tip"><b>Tip:</b> Při tomto počtu podpisů se vám vyplatí tarif Profi.</p>`:''}</section>
   </div>
   <section class="card" style="margin-top:20px;padding:8px 8px 0;overflow-x:auto"><table class="list"><thead><tr><th>Období</th><th>Podpisy</th><th>Částka s DPH</th><th>Stav</th></tr></thead><tbody>
-    ${months.map(ym=>{const x=usage(ym);return `<tr class="rowlink" tabindex="0" onclick="route('billing','${ym}')" onkeydown="if(event.key==='Enter')route('billing','${ym}')"><td><b>${esc(ymName(ym))}</b></td><td>${x.signs}</td><td>${kc(x.total)}</td><td><span class="tag ${ym===now?'bl':'am'}">${ym===now?'Průběžně':'K úhradě'}</span></td></tr>`}).join('')}
+    ${months.map(ym=>{const x=usage(ym);return `<tr class="rowlink" tabindex="0" onclick="route('billing','${ym}')" onkeydown="if(event.key==='Enter')route('billing','${ym}')"><td><b>${esc(ymName(ym))}</b></td><td>${x.signs}</td><td>${kc(x.total)}</td><td><span class="tag ${ym===now?'bl':x.total?'am':'ok'}">${ym===now?'Průběžně':x.total?'K úhradě':'Nic k úhradě'}</span></td></tr>`}).join('')}
   </tbody></table></section>
   <section class="card" style="margin-top:20px"><h2>Fakturační údaje</h2><p class="sub" style="margin-top:6px">${esc(c.name)}, IČO ${esc(c.ico)}${c.dic?', DIČ '+esc(c.dic):''}, ${esc(c.street)}, ${esc(c.zip)} ${esc(c.city)}</p>
     <div class="rowbtns"><button class="btn sm line" onclick="route('firm','edit')">Upravit údaje</button></div></section>`;
 }
+function setPlan(k){const c=ES.company;c.plan=planName(k);ES.setCompany(c);toast('Tarif změněn na '+planName(k));vBilling();}
 function vInvoice(ym){
   const c=ES.company,u=usage(ym),P=ES.PRICING,now=ymNow(),no=ym.replace('-','')+String(c.ico).slice(-4);
   const ph=t=>`<span class="ph2">${t}</span>`;
@@ -888,6 +929,29 @@ function vInvoice(ym){
     <p class="sub" style="margin-top:16px">Platební údaje: ${ph('účet dodavatele doplníme')} · variabilní symbol ${esc(no)}</p>
   </div>`;
 }
+
+function toggleDoc(id){const d=ES.doc(id);d.active=d.active===false;ES.saveDoc(d);toast(d.active?'Dokument znovu přijímá podpisy':'Odkaz je pozastavený, nové podpisy nepřijímá');render();}
+
+function idCheck(id,st){const x=ES.contracts.find(k=>k.id===id);x.idDoc={status:st,at:Date.now(),by:ME.first+' '+ME.last};ES.saveContract(x);toast(st==='ok'?'Doklad ověřen':'Označeno jako nesouhlasí');vContract(id);}
+
+/* ---------- tým ---------- */
+function paintTeam(){
+  const c=ES.company,t=c.team||[],box=$('#teamCard');
+  box.innerHTML=`<h2>Tým</h2><p class="sub" style="margin-top:6px">Obchodníci se přihlašují svým e-mailem. Posílají smlouvy po telefonu a vidí dokumenty a podepsané smlouvy. Napojení, fakturaci a údaje firmy nevidí.</p>
+    <ul class="team">
+      <li><span class="av">${esc(c.contact.first[0]+c.contact.last[0])}</span><div><b>${esc(c.contact.first+' '+c.contact.last)}</b><small>${esc(c.contact.email)}</small></div><span class="tag bl">Správce</span></li>
+      ${t.map(m=>`<li><span class="av">${esc(m.first[0]+m.last[0])}</span><div><b>${esc(m.first+' '+m.last)}</b><small>${esc(m.email)} · ${m.joinedAt?'přihlášen(a) '+ES.fmtDate(m.joinedAt):'pozvánka odeslána'}</small></div>
+        <span class="tag">Obchodník</span><button class="btn sm danger" onclick="delMember('${esc(m.email)}')">Odebrat</button></li>`).join('')}
+    </ul>
+    <div class="row3"><input class="inp" id="tFirst" placeholder="Jméno" autocomplete="off"><input class="inp" id="tLast" placeholder="Příjmení" autocomplete="off"><input class="inp" id="tMail" type="email" placeholder="e-mail" autocomplete="off"><button class="btn" id="tAdd">Pozvat</button></div>
+    <p class="err" id="eTeam" hidden></p>`;
+  $('#tAdd').onclick=()=>{
+    const f=$('#tFirst').value.trim(),l=$('#tLast').value.trim(),m=$('#tMail').value.trim().toLowerCase(),e=$('#eTeam');
+    const msg=!f||!l?'Vyplňte jméno i příjmení.':!ES.isEmail(m)?'Zadejte platný e-mail.':ES.userFor(m)?'Tento e-mail už v týmu je.':'';
+    e.hidden=!msg;e.textContent=msg;if(msg)return;
+    c.team=t.concat({first:f,last:l,email:m,invitedAt:Date.now()});ES.setCompany(c);toast('Pozvánka odeslána (ukázka)');paintTeam();};
+}
+function delMember(m){const c=ES.company;if(!confirm('Odebrat '+m+' z týmu? Už se nepřihlásí.'))return;c.team=(c.team||[]).filter(x=>x.email!==m);ES.setCompany(c);toast('Odebráno');paintTeam();}
 
 /* ---------- detail smlouvy ---------- */
 const kc=n=>new Intl.NumberFormat('cs-CZ').format(n)+'\u00a0Kč';
@@ -908,10 +972,16 @@ function vContract(id){
       <dl class="kv"><dt>Podepsáno</dt><dd>${new Date(x.signedAt).toLocaleString('cs-CZ')}</dd><dt>Ověření</dt><dd>SMS kód na ${esc(x.data.telefon)}</dd>
       <dt>Zařízení</dt><dd>${esc(a.device||'')} · ${tahy(a.strokes||0)} · ${((a.ms||0)/1000).toFixed(1).replace('.',',')} s</dd><dt>ID podpisu</dt><dd>${esc(x.id)}</dd></dl></section>
   </div>
+  ${x.idDoc?`<section class="card" style="margin-top:20px"><div class="apphd"><div><h2>Doklad totožnosti</h2><p>Porovnejte jméno a datum narození s údaji ve smlouvě.</p></div>
+    <span class="tag ${x.idDoc.status==='ok'?'ok':x.idDoc.status==='bad'?'am':'bl'}" style="margin-left:auto">${{ok:'Ověřeno',bad:'Nesouhlasí',review:'Ke kontrole'}[x.idDoc.status]}</span></div>
+    <div class="idimgs"><figure><img id="id1" alt="Přední strana dokladu"><figcaption>Přední strana</figcaption></figure><figure><img id="id2" alt="Zadní strana dokladu"><figcaption>Zadní strana</figcaption></figure></div>
+    ${x.idDoc.status==='review'?`<div class="rowbtns"><button class="btn" onclick="idCheck('${x.id}','ok')"><svg class="ic"><use href="#i-check"/></svg>Ověřeno, sedí</button><button class="btn line danger" onclick="idCheck('${x.id}','bad')">Nesouhlasí</button></div>`
+      :`<p class="sub" style="margin-top:12px">${x.idDoc.status==='ok'?'Ověřeno':'Označeno jako nesouhlasí'} ${new Date(x.idDoc.at).toLocaleString('cs-CZ')} · ${esc(x.idDoc.by||'')}${x.idDoc.status==='bad'?'. Ozvěte se zákazníkovi; platbu nevracíme automaticky.':''}</p>`}</section>`:''}
   ${p?`<section class="card" style="margin-top:20px"><h2>Platba</h2><dl class="kv"><dt>Částka</dt><dd>${kc(p.amount)}</dd><dt>Na účet</dt><dd>${esc(p.account)}</dd><dt>Variabilní symbol</dt><dd>${esc(p.vs)}</dd>
     <dt>Stav</dt><dd>${x.status==='paid'?'Zaplaceno '+new Date(p.paidAt).toLocaleString('cs-CZ'):'Zatím nedorazila'}</dd></dl>
     ${x.status==='paid'?'':`<p class="sub" style="margin-top:14px">V ostrém provozu platbu spárujeme automaticky z výpisu banky podle variabilního symbolu a jména majitele účtu.</p>
     <div style="margin-top:14px"><button class="btn" id="markPaid"><svg class="ic"><use href="#i-check"/></svg>Označit jako zaplacené</button></div>`}</section>`:''}`;
+  if(x.idDoc)['1','2'].forEach(n=>ES.getFile(x.id+'_id'+n).then(b=>{const im=$('#id'+n);if(b&&im)im.src=URL.createObjectURL(b);else if(im)im.closest('figure').classList.add('miss');}));
   const mp=$('#markPaid');if(mp)mp.onclick=()=>{x.status='paid';x.payment.paidAt=Date.now();ES.saveContract(x);ES.sync('paid',x);toast('Platba spárována');vContract(id);};
 }
 
@@ -930,9 +1000,11 @@ function vFirm(edit){
         <dt>Jméno</dt><dd>${esc(c.contact.first)} ${esc(c.contact.last)}</dd><dt>E-mail</dt><dd>${esc(c.contact.email)}</dd>
         <dt>Telefon</dt><dd>${esc(c.contact.phone)}</dd><dt>Tarif</dt><dd>${esc(c.plan||'Start')}</dd><dt>Registrace</dt><dd>${ES.fmtDate(c.createdAt)}</dd></dl></div>
     </div>
+    <div class="card" style="margin-top:20px" id="teamCard"></div>
     <div class="card" style="margin-top:20px"><h2>Ukázková data</h2><p>Prototyp ukládá vše jen do tohoto prohlížeče. Smazáním začnete znovu od registrace.</p>
       <button class="btn danger" style="margin-top:14px" id="wipe">Smazat vše a začít znovu</button></div>`;
     $('#wipe').onclick=()=>{if(confirm('Smazat firmu, dokumenty i smlouvy z tohoto prohlížeče?')){ES.wipe();location.href='app.html';}};
+    paintTeam();
     return;
   }
   const f=(id,l,v,t='text')=>`<div class="field"><label class="lbl" for="${id}">${l}</label><input class="inp" id="${id}" type="${t}" value="${esc(v)}"><div class="err" id="e_${id}" hidden></div></div>`;
@@ -958,7 +1030,7 @@ function vFirm(edit){
   };
 }
 
-if(ES.company&&ES.session)render();
+if(ES.company&&ES.me)render();
 </script>
 </body>
 </html>
