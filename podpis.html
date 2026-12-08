@@ -348,7 +348,7 @@ $('#form').innerHTML=F.map(f=>{
 if(req){
   Object.entries(req.data||{}).forEach(([k,v])=>{const i=$('#i_'+k);if(i&&!i.readOnly)i.value=v;});
   const note=document.createElement('div');note.className='note';note.style.margin='16px 0 0';
-  note.innerHTML='<svg><use href="#i-info"/></svg><span><b>'+esc(req.agent||co.name)+'</b> z '+esc(co.name)+' vám část údajů předvyplnil(a). Zkontrolujte je a doplňte, co chybí.</span>';
+  note.innerHTML='<svg><use href="#i-info"/></svg><span><b>'+esc(req.agent||co.name)+'</b> z '+esc(co.name)+' vám část údajů předvyplnil(a). Zkontrolujte je a doplňte, co chybí. Během hovoru vidí, jak postupujete, aby vám mohl(a) poradit. Kód z SMS nevidí.</span>';
   $('#form').before(note);
   $('#h1').textContent='Zkontrolujte své údaje';
 }
@@ -370,6 +370,29 @@ function valid(f,v){
 $('#form').addEventListener('input',e=>{const w=e.target.closest('.f');if(w&&w.classList.contains('bad')){const f=F.find(x=>x.key===w.dataset.k);w.classList.toggle('bad',!valid(f,e.target.value));}});
 $('#form').addEventListener('focusout',e=>{const w=e.target.closest('.f');if(w&&e.target.value){const f=F.find(x=>x.key===w.dataset.k);w.classList.toggle('bad',!valid(f,e.target.value));}});
 $('#form').addEventListener('submit',e=>{e.preventDefault();$('#go1').click();});
+
+/* ---------- živý náhled pro obchodníka (jen u osobního odkazu z prodeje po telefonu) ---------- */
+const LIVE={step:1,field:null,values:{},bad:[],sig:0,otpFail:0,ev:[],at:Date.now()};
+const maskV=(k,v)=>!v?'':k==='rc'?v.replace(/\s/g,'').slice(0,6)+'/••••':k==='doklad'?'•••'+v.slice(-3):v;
+let liveT=null;
+function live(text){
+  if(!req)return;
+  if(text){LIVE.ev.unshift({t:Date.now(),text});LIVE.ev=LIVE.ev.slice(0,8);}
+  LIVE.at=Date.now();clearTimeout(liveT);
+  liveT=setTimeout(()=>{const cur=ES.request(req.id);if(!cur)return;cur.live=JSON.parse(JSON.stringify(LIVE));req=cur;ES.saveRequest(cur);},text?0:250);
+}
+function scanForm(){
+  LIVE.values={};LIVE.bad=[];
+  F.forEach(f=>{const i=$('#i_'+f.key),v=i.value.trim();if(v)LIVE.values[f.key]=maskV(f.key,v);
+    if(i.closest('.f').classList.contains('bad')||(v&&!valid(f,v)))LIVE.bad.push(f.key);});
+}
+if(req){
+  $('#forLine').innerHTML+=' · <span style="color:#c9d6e8">'+esc(req.agent||'obchodník')+' vidí váš postup a může vám poradit</span>';
+  $('#form').addEventListener('input',()=>{scanForm();live();});
+  $('#form').addEventListener('focusin',e=>{const w=e.target.closest('.f');LIVE.field=w?w.dataset.k:null;live();});
+  $('#form').addEventListener('focusout',()=>{setTimeout(()=>{scanForm();live();},0);});
+  scanForm();
+}
 
 /* ---------- zobrazení hodnot ---------- */
 const kc=n=>new Intl.NumberFormat('cs-CZ').format(n)+' Kč';
@@ -419,7 +442,7 @@ const maskPhone=p=>{const d=(p||'').replace(/\D/g,'');return d.length<9?p:'+420 
 
 /* ---------- kroky ---------- */
 function go(n){
-  step=n;
+  step=n;LIVE.step=n;LIVE.field=null;if(n>1)live(['','Vyplňuje údaje','Čte smlouvu','Podepisuje','Podepsáno'][n]);
   ['s1','s2','s3','s4'].forEach((s,i)=>$('#'+s).classList.toggle('on',i+1===n));
   document.querySelectorAll('#steps li').forEach(li=>{const k=+li.dataset.n;li.classList.toggle('on',k===n);li.classList.toggle('done',k<n);
     if(k===n)li.setAttribute('aria-current','step');else li.removeAttribute('aria-current');});
@@ -432,10 +455,10 @@ document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>go(+b.dataset.
 $('#go1').onclick=()=>{
   let first=null;
   F.forEach(f=>{const i=$('#i_'+f.key),ok=valid(f,i.value);i.closest('.f').classList.toggle('bad',!ok);if(!ok&&!first)first=i;data[f.key]=i.value.trim();});
-  if(first){first.focus();return;}
+  if(first){first.focus();scanForm();live('Chce pokračovat, ale chybí nebo nesedí: '+F.filter(f=>LIVE.bad.includes(f.key)||!valid(f,$('#i_'+f.key).value)).map(f=>f.label).join(', '));return;}
   go(2);
 };
-$('#agree').onchange=e=>$('#go2').disabled=!e.target.checked;
+$('#agree').onchange=e=>{$('#go2').disabled=!e.target.checked;live(e.target.checked?'Zaškrtl(a) souhlas se smlouvou':'Zrušil(a) souhlas se smlouvou');};
 $('#go2').onclick=()=>go(3);
 
 /* ---------- podpis ---------- */
@@ -455,10 +478,10 @@ cv.addEventListener('pointerdown',e=>{e.preventDefault();if(!strokes.length)t0=p
 cv.addEventListener('pointermove',e=>{if(!drawing)return;((e.getCoalescedEvents&&e.getCoalescedEvents().length)?e.getCoalescedEvents():[e]).forEach(c=>strokes[strokes.length-1].push(pt(c)));redraw();});
 const points=()=>strokes.reduce((a,s)=>a+s.length,0);
 const end=()=>{if(!drawing)return;drawing=false;const n=points(),last=strokes[strokes.length-1];
-  $('#go3').disabled=n<12;
+  $('#go3').disabled=n<12;LIVE.sig=n;live(n<12?'Podpis je zatím moc krátký':null);
   meta.textContent=n<12?'Podpis je moc krátký, podepište se celým jménem nebo parafou.':`${strokes.length} ${strokes.length===1?'tah':strokes.length<5?'tahy':'tahů'} · ${(last[last.length-1][2]/1000).toFixed(1).replace('.',',')} s · ${used}`;};
 cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
-$('#padClear').onclick=()=>{strokes=[];pad.classList.remove('used');$('#go3').disabled=true;meta.textContent='';redraw();};
+$('#padClear').onclick=()=>{if(strokes.length)live('Smazal(a) podpis a kreslí znovu');LIVE.sig=0;strokes=[];pad.classList.remove('used');$('#go3').disabled=true;meta.textContent='';redraw();};
 new ResizeObserver(()=>{clearTimeout(fit.t);fit.t=setTimeout(fit,60)}).observe(pad);
 
 $('#go3').onclick=()=>{
@@ -467,7 +490,7 @@ $('#go3').onclick=()=>{
   const c=document.createElement('canvas');c.width=w*d;c.height=h*d;c.getContext('2d').drawImage(cv,x*d,y*d,w*d,h*d,0,0,w*d,h*d);
   const last=strokes[strokes.length-1];
   sig={img:c.toDataURL('image/png'),strokes:strokes.length,points:points(),ms:last[last.length-1][2],device:used};
-  $('#signCard').hidden=true;$('#smsCard').hidden=false;sendSms();$('#otp').value='';$('#otp').focus();
+  $('#signCard').hidden=true;$('#smsCard').hidden=false;sendSms();live('Potvrdil(a) podpis, čeká na kód z SMS');$('#otp').value='';$('#otp').focus();
 };
 $('#smsBack').onclick=()=>{$('#smsCard').hidden=true;$('#signCard').hidden=false;requestAnimationFrame(fit);};
 
@@ -480,12 +503,12 @@ function sendSms(){
   let t=30;const rb=$('#resend'),rt=$('#resendT');rb.disabled=true;clearInterval(tmr);
   const tick=()=>{rt.textContent=t>0?'za '+t+' s':'';if(t--<=0){clearInterval(tmr);rb.disabled=false;}};tick();tmr=setInterval(tick,1000);
 }
-$('#resend').onclick=()=>{sendSms();$('#otp').value='';$('#go4').disabled=true;$('#otp').focus();};
+$('#resend').onclick=()=>{sendSms();live('Požádal(a) o nový kód z SMS');$('#otp').value='';$('#go4').disabled=true;$('#otp').focus();};
 $('#otp').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);$('#otpBox').classList.remove('bad');$('#go4').disabled=e.target.value.length!==6;
   if(e.target.value.length===6)$('#go4').focus();});
 $('#otp').addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('#go4').disabled)$('#go4').click();});
 $('#go4').onclick=()=>{
-  if($('#otp').value!==smsCode){$('#otpBox').classList.add('bad');$('#otp').select();return;}
+  if($('#otp').value!==smsCode){LIVE.otpFail++;live('Zadal(a) špatný kód z SMS ('+LIVE.otpFail+'×)');$('#otpBox').classList.add('bad');$('#otp').select();return;}
   clearInterval(tmr);finish();
 };
 

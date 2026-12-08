@@ -231,6 +231,23 @@
   .tl li.now{color:var(--ink)}.tl li.now .d{border-color:var(--green);box-shadow:0 0 0 4px rgba(36,88,200,.15)}
   .tl li.now .d::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--green);animation:blink 1.3s infinite}
   .tl b{display:block;font-size:14.5px}.tl small{font-size:12.5px;color:var(--soft)}
+  .lv{margin-top:6px;border:1.5px solid #cfe0f7;background:#f7faff;border-radius:16px;padding:14px 16px}
+  .lvh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .lvh b{font-size:14.5px}.lvh span{font-size:12.5px;color:var(--soft);font-variant-numeric:tabular-nums}
+  .lvh span.idle{color:var(--amber);font-weight:700}
+  .lvnow{font-size:15px;font-weight:700;margin-top:6px;color:var(--ink)}
+  .lvf{list-style:none;margin-top:10px;display:grid;gap:4px}
+  .lvf li{display:grid;grid-template-columns:150px 1fr auto;gap:10px;align-items:center;font-size:13px;padding:6px 10px;border-radius:10px;background:#fff}
+  .lvf li span{color:var(--soft)}.lvf li b{font-weight:600;word-break:break-word}
+  .lvf li i{font-style:normal;font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px}
+  .lvf li.ok i{background:var(--ok-bg);color:var(--ok)}
+  .lvf li.bad{background:#fdf2f1}.lvf li.bad i{background:#f8d7d4;color:var(--error)}
+  .lvf li.now{box-shadow:0 0 0 2px var(--green) inset}.lvf li.now i{background:var(--mint-soft);color:var(--green-h)}
+  .lvf li.empty i{background:var(--gray-bg);color:var(--soft)}
+  .tip{margin-top:10px;background:var(--amber-bg);color:#6d4508;border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.5}
+  .lvev{list-style:none;margin-top:10px;font-size:12.5px;color:var(--muted)}
+  .lvev li{padding:3px 0}.lvev time{color:var(--soft);font-variant-numeric:tabular-nums;margin-right:8px}
+  @media(max-width:560px){.lvf li{grid-template-columns:1fr auto}.lvf li b{grid-column:1/-1;order:3}}
   .sms{background:#eef1f5;border-radius:18px 18px 18px 6px;padding:12px 14px;font-size:13.5px;line-height:1.5;color:var(--ink2);margin-top:14px;word-break:break-word}
   .sms a{color:var(--green)}
   .say{margin-top:14px;border-left:3px solid var(--mint);padding:4px 0 4px 12px;font-size:13.5px;color:var(--muted);line-height:1.5}
@@ -726,6 +743,7 @@ function paintPhoneLive(){
     <div class="goal" id="phGoal"><span></span></div>
     <ol class="tl">${steps.map(li).join('')}</ol>
     ${fin?`<div class="rowbtns"><button class="btn" onclick="route('k','${r.contractId}')">Otevřít smlouvu</button><button class="btn line" onclick="route('phone')">Další zákazník</button></div>`:`
+    ${liveBox(r,d)}
     <div class="sms"><b>SMS od ${esc(c.name)}:</b> Dobrý den, posíláme vám k podpisu „${esc(d?d.name:'smlouvu')}“: <a href="${url}" target="_blank" rel="noopener">${esc(url)}</a> Podpis zabere asi 2 minuty.</div>
     <p class="say">Řekněte zákazníkovi: <b>„Teď vám přišla SMS od ${esc(c.name.replace(/\.$/,''))}. Klikněte prosím na odkaz, údaje už tam máte vyplněné, jen je zkontrolujte.“</b></p>
     <div class="rowbtns"><button class="btn sm line" id="phCopy">Kopírovat odkaz</button><a class="btn sm line" href="${url}" target="_blank" rel="noopener"><svg class="ic"><use href="#i-go"/></svg>Otevřít jako zákazník</a><button class="btn sm line" id="phResend">Poslat SMS znovu</button></div>`}`;
@@ -733,7 +751,30 @@ function paintPhoneLive(){
   const rs=$('#phResend');if(rs)rs.onclick=()=>toast('SMS odeslána znovu (ukázka)');
   tickPhone();
 }
+const TIPS={jmeno:'Ať napíše celé jméno i příjmení.',email:'E-mail ve tvaru jmeno@domena.cz, bez mezer.',telefon:'Telefon stačí jako 777 123 456.',
+  narozeni:'Datum narození vybere v kalendáři, nebo napíše den, měsíc a rok.',rc:'Rodné číslo ve tvaru 800101/1234.',ucet:'Číslo účtu ve tvaru 123456789/0800, s předčíslím 19-123456789/0800.',
+  castka:'Částku jen číslem, bez „Kč“ a teček.',adresa:'Ulice a číslo, PSČ a obec.'};
+function liveBox(r,d){
+  const lv=r.live;if(!lv||!d)return '';
+  const all=ES.FIELDS.concat(d.custom||[]),lab=k=>(all.find(f=>f.key===k)||{label:k}).label;
+  const last=(lv.ev[0]||{}).text||'';
+  let now=lv.step===1?(lv.field?`Vyplňuje pole „${lab(lv.field)}“`:'Vyplňuje údaje'):lv.step===2?'Čte smlouvu':
+    lv.step===3?(/čeká na kód|kód z SMS/i.test(last)?'Opisuje kód z SMS':lv.sig?'Podepisuje se':'Má se podepsat'):'Hotovo';
+  let tip='';
+  if(lv.step===1&&lv.bad.length){const k=lv.bad.find(x=>lv.values[x])||lv.bad[0];tip=lv.values[k]?`Pole „${lab(k)}“ nesedí. ${TIPS[k]||'Zkontrolujte s ním, co v poli má.'}`:`Chybí ${lv.bad.filter(x=>!lv.values[x]).map(x=>'„'+lab(x)+'“').join(', ')}. ${TIPS[k]||''}`;}
+  else if(lv.step===3&&lv.otpFail)tip='Ať opíše 6 číslic z poslední SMS. Když nepřišla, klikne na „Poslat znovu“.';
+  else if(lv.step===3&&lv.sig&&lv.sig<12)tip='Ať se podepíše prstem celým jménem, stačí jako na papír.';
+  else if(lv.step===2)tip='Ať dole zaškrtne, že smlouvu přečetl(a), a klikne na „Přejít k podpisu“.';
+  const rows=lv.step===1?`<ul class="lvf">${d.fields.map(k=>{const v=lv.values[k],bad=lv.bad.includes(k),nw=lv.field===k;
+    const cls=bad?'bad':nw?'now':v?'ok':'empty',st=bad?(v?'Chyba':'Chybí'):nw?'Píše':v?'OK':'Prázdné';
+    return `<li class="${cls}"><span>${esc(lab(k))}</span><b>${esc(v||'—')}</b><i>${st}</i></li>`}).join('')}</ul>`:'';
+  return `<div class="lv"><div class="lvh"><b>Živý náhled vyplňování</b><span id="lvIdle" data-at="${lv.at}"></span></div>
+    <p class="lvnow">${esc(now)}</p>${rows}${tip?`<p class="tip"><b>Poraďte:</b> ${esc(tip)}</p>`:''}
+    ${lv.ev.length?`<ul class="lvev">${lv.ev.slice(0,5).map(e=>`<li><time>${new Date(e.t).toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}</time>${esc(e.text)}</li>`).join('')}</ul>`:''}</div>`;
+}
 function tickPhone(){
+  const li=$('#lvIdle');if(li){const t=Math.floor((Date.now()-+li.dataset.at)/1000);li.classList.toggle('idle',t>=45);
+    li.textContent=t<5?'právě teď':t>=45?`nic nedělá ${mmss(t*1000)}, zeptejte se, jestli něco nepotřebuje`:`před ${t} s`;}
   const r=phReq,el=$('#phTime'),g=$('#phGoal');if(!r||!el)return;
   const ms=(r.signedAt||Date.now())-r.createdAt;el.textContent=mmss(ms);
   g.querySelector('span').style.width=Math.min(100,ms/9000)+'%';g.classList.toggle('late',ms>15*60000);
