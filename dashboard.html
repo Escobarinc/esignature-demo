@@ -205,6 +205,9 @@
   table.list{width:100%;border-collapse:collapse;font-size:14px}
   .list th{text-align:left;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:12px 14px;border-bottom:1px solid var(--line)}
   .list td{padding:14px;border-bottom:1px solid var(--line2)}
+  .rowlink{cursor:pointer}.list td:nth-last-child(-n+2){white-space:nowrap}.rowlink:hover td{background:var(--hover)}
+  .sigbox{margin-top:14px;background:#fbfcfe;border:1.5px dashed var(--line);border-radius:14px;padding:14px;display:grid;place-items:center;min-height:110px}
+  .sigbox img{max-width:100%;max-height:110px}
 
   .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,30px);opacity:0;background:var(--deep);color:#fff;font-weight:700;font-size:14px;border-radius:var(--pill);padding:12px 20px;transition:.35s var(--ease);z-index:50;pointer-events:none}
   .toast.on{opacity:1;transform:translate(-50%,0)}
@@ -324,10 +327,10 @@ addEventListener('popstate',render);
 function render(){
   if(!ES.company)return;
   const [view,arg]=(location.hash.slice(1)||'home').split('/');
-  document.querySelectorAll('#menu button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.view===(view==='doc'?'docs':view)));
+  document.querySelectorAll('#menu button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.view===(view==='doc'?'docs':view==='k'?'signed':view)));
   document.querySelectorAll('#menu button[aria-current]').forEach(b=>b.setAttribute('aria-current','page'));
   paintMe();
-  ({home:vHome,docs:vDocs,doc:vDoc,signed:vSigned,firm:vFirm}[view]||vHome)(arg);
+  ({home:vHome,docs:vDocs,doc:vDoc,signed:vSigned,k:vContract,firm:vFirm}[view]||vHome)(arg);
   scrollTo(0,0);
 }
 
@@ -563,13 +566,39 @@ function vSigned(){
   const k=ES.contracts;
   const st={signed:['Podepsáno','bl'],paid:['Zaplaceno','ok'],wait:['Čeká na platbu','am']};
   main.innerHTML=`<div class="top"><div><h1>Podepsané smlouvy</h1><p class="sub">Každý podpis přes vaše odkazy, se stavem platby.</p></div></div>
-  ${k.length?`<div class="card" style="padding:8px 8px 0;overflow-x:auto"><table class="list"><thead><tr><th>Číslo</th><th>Zákazník</th><th>Dokument</th><th>Podepsáno</th><th>Stav</th></tr></thead><tbody>
+  ${k.length?`<div class="card" style="padding:8px 8px 0;overflow-x:auto"><table class="list"><thead><tr><th>Číslo</th><th>Zákazník</th><th>Dokument</th><th>Podepsáno</th><th>Částka</th><th>Stav</th></tr></thead><tbody>
     ${k.map(x=>{const s=x.status==='signed'&&x.payment?st.wait:st[x.status]||st.signed;
-      return `<tr><td>${esc(x.number)}</td><td><b>${esc(x.data&&x.data.jmeno)}</b></td><td>${esc(x.docName)}</td><td>${ES.fmtDate(x.signedAt)}</td><td><span class="tag ${s[1]}">${s[0]}</span></td></tr>`}).join('')}
+      return `<tr class="rowlink" tabindex="0" onclick="route('k','${x.id}')" onkeydown="if(event.key==='Enter')route('k','${x.id}')"><td>${esc(x.number)}</td><td><b>${esc(x.data&&x.data.jmeno)}</b></td><td>${esc(x.docName)}</td><td>${ES.fmtDate(x.signedAt)}</td><td>${x.payment?kc(x.payment.amount):'–'}</td><td><span class="tag ${s[1]}">${s[0]}</span></td></tr>`}).join('')}
   </tbody></table></div>`:`
   <div class="card empty"><div class="art"><svg><use href="#i-sign"/></svg></div><h2>Zatím žádné podpisy</h2>
     <p>Jakmile zákazník podepíše smlouvu přes váš odkaz, uvidíte ji tady i se stavem platby. Kopie vám přijde e-mailem.</p>
     <div class="btns">${ES.docs.length?`<button class="btn" onclick="showLink('${ES.docs[0].id}')"><svg class="ic"><use href="#i-link"/></svg>Získat odkaz</button>`:`<button class="btn" onclick="route('doc')">Nahrát první dokument</button>`}</div></div>`}`;
+}
+
+/* ---------- detail smlouvy ---------- */
+const kc=n=>new Intl.NumberFormat('cs-CZ').format(n)+'\u00a0Kč';
+const tahy=n=>n+' '+(n===1?'tah':n>1&&n<5?'tahy':'tahů');
+function vContract(id){
+  const x=ES.contracts.find(k=>k.id===id);
+  if(!x){route('signed');return;}
+  const d=ES.doc(x.docId),all=ES.FIELDS.concat((d&&d.custom)||[]);
+  const lab=k=>(all.find(f=>f.key===k)||{label:k}).label;
+  const val=(k,v)=>k==='castka'?kc(+String(v).replace(/\s/g,'').replace(',','.')):k==='narozeni'&&!isNaN(new Date(v))?new Date(v).toLocaleDateString('cs-CZ'):v;
+  const p=x.payment,a=x.audit||{};
+  const st=x.status==='paid'?'<span class="tag ok">Zaplaceno</span>':p?'<span class="tag am">Čeká na platbu</span>':'<span class="tag bl">Podepsáno</span>';
+  main.innerHTML=`<button class="crumb" onclick="route('signed')">← Podepsané smlouvy</button>
+  <div class="top"><div><h1>Smlouva ${esc(x.number)}</h1><p class="sub">${esc(x.docName)} · ${st}</p></div></div>
+  <div class="grid2">
+    <section class="card"><h2>Zákazník</h2><dl class="kv">${Object.entries(x.data).filter(e=>e[1]).map(([k,v])=>`<dt>${esc(lab(k))}</dt><dd>${esc(val(k,v))}</dd>`).join('')}</dl></section>
+    <section class="card"><h2>Podpis</h2><div class="sigbox"><img src="${x.sig}" alt="Podpis zákazníka"></div>
+      <dl class="kv"><dt>Podepsáno</dt><dd>${new Date(x.signedAt).toLocaleString('cs-CZ')}</dd><dt>Ověření</dt><dd>SMS kód na ${esc(x.data.telefon)}</dd>
+      <dt>Zařízení</dt><dd>${esc(a.device||'')} · ${tahy(a.strokes||0)} · ${((a.ms||0)/1000).toFixed(1).replace('.',',')} s</dd><dt>ID podpisu</dt><dd>${esc(x.id)}</dd></dl></section>
+  </div>
+  ${p?`<section class="card" style="margin-top:20px"><h2>Platba</h2><dl class="kv"><dt>Částka</dt><dd>${kc(p.amount)}</dd><dt>Na účet</dt><dd>${esc(p.account)}</dd><dt>Variabilní symbol</dt><dd>${esc(p.vs)}</dd>
+    <dt>Stav</dt><dd>${x.status==='paid'?'Zaplaceno '+new Date(p.paidAt).toLocaleString('cs-CZ'):'Zatím nedorazila'}</dd></dl>
+    ${x.status==='paid'?'':`<p class="sub" style="margin-top:14px">V ostrém provozu platbu spárujeme automaticky z výpisu banky podle variabilního symbolu a jména majitele účtu.</p>
+    <div style="margin-top:14px"><button class="btn" id="markPaid"><svg class="ic"><use href="#i-check"/></svg>Označit jako zaplacené</button></div>`}</section>`:''}`;
+  const mp=$('#markPaid');if(mp)mp.onclick=()=>{x.status='paid';x.payment.paidAt=Date.now();ES.saveContract(x);toast('Platba spárována');vContract(id);};
 }
 
 /* ---------- firma ---------- */
