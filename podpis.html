@@ -500,6 +500,7 @@ function finish(){
   if(req)contract.requestId=req.id;
   ES.saveContract(contract);
   mark('signed',{contractId:contract.id,signedAt:contract.signedAt});
+  ES.sync('signed',contract);
   $('#okLead').textContent='Děkujeme, '+data.jmeno.split(' ')[0]+'. Smlouva je platná a uložená.';
   $('#facts').innerHTML=`<div><small>Číslo smlouvy</small><b>${esc(number)}</b></div><div><small>Podepsáno</small><b>${new Date(contract.signedAt).toLocaleString('cs-CZ',{day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'})}</b></div><div><small>Ověřeno</small><b>SMS kódem</b></div>`;
   $('#sentLine').innerHTML=`Podepsanou smlouvu jsme poslali na <b>${esc(data.email)}</b>. Kopii dostala i firma ${esc(co.name)}${/\.$/.test(co.name)?'':'.'}`;
@@ -526,7 +527,7 @@ function renderNext(){
         <p class="lead" style="font-size:13.5px">Zaplaťte prosím z účtu vedeného na vaše jméno. Platbu poznáme podle variabilního symbolu a potvrzení vám pošleme e-mailem.</p>
         <button class="simpay" id="simpay">Ukázka: simulovat, že platba dorazila</button></div></div>
       ${back?`<div class="acts"><span></span>${back}</div>`:''}`;
-    $('#simpay').onclick=()=>{contract.status='paid';contract.payment.paidAt=Date.now();ES.saveContract(contract);
+    $('#simpay').onclick=()=>{contract.status='paid';contract.payment.paidAt=Date.now();ES.saveContract(contract);ES.sync('paid',contract);
       const s=$('#pst');s.classList.add('paid');s.innerHTML='<i></i>Zaplaceno, děkujeme';$('#simpay').remove();};
     return;
   }

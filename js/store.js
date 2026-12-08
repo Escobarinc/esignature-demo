@@ -106,6 +106,26 @@
     saveRequest(r) { const d = load(); d.requests = d.requests || []; const i = d.requests.findIndex(x => x.id === r.id); if (i < 0) d.requests.unshift(r); else d.requests[i] = r; return save(d); },
     request(id) { return (load().requests || []).find(x => x.id === id) || null; },
     reqUrl(r) { return new URL('podpis.html?d=' + encodeURIComponent(r.docId) + '&r=' + encodeURIComponent(r.id), location.href).href; },
+    /* napojení na systémy firmy (Raynet, webhook). API klíč se v ukázce NEUKLÁDÁ, drží ho až server. */
+    get apps() { return load().apps || {}; },
+    setApp(key, cfg) { const d = load(); d.apps = d.apps || {}; if (cfg) d.apps[key] = cfg; else delete d.apps[key]; return save(d); },
+    get syncLog() { return load().syncLog || []; },
+    /* co by se po podpisu nebo platbě poslalo do napojených systémů (v ukázce jen zápis do historie) */
+    sync(event, k) {
+      const d = load(), apps = d.apps || {}, out = [];
+      const r = apps.raynet;
+      if (r && r.on) {
+        if (event === 'signed') out.push({ app: 'raynet', text: `Klient „${k.data.jmeno}“ ${r.match === 'email' ? 'dohledán podle e-mailu, jinak založen' : 'založen'}; obchodní případ ${k.number}${k.payment ? ' na ' + new Intl.NumberFormat('cs-CZ').format(k.payment.amount) + ' Kč' : ''} ve fázi „${r.stageSigned || 'Podepsáno'}“${r.attach ? '; podepsané PDF přiloženo' : ''}` });
+        if (event === 'paid' && r.onPaid) out.push({ app: 'raynet', text: `Obchodní případ ${k.number} přesunut do fáze „${r.stagePaid || 'Vyhráno'}“` });
+      }
+      const w = apps.webhook;
+      if (w && w.on && (w.events || []).includes(event)) out.push({ app: 'webhook', text: `POST ${w.url} · událost contract.${event} · smlouva ${k.number}` });
+      if (!out.length) return;
+      d.syncLog = (d.syncLog || []); out.forEach(o => d.syncLog.unshift(Object.assign(o, { at: Date.now(), event, contractId: k.id, number: k.number })));
+      d.syncLog = d.syncLog.slice(0, 200); save(d);
+    },
+    /* ukázkový ceník – skutečné ceny teprve rozhodneme */
+    PRICING: { plan: 'Start', monthly: 990, included: 20, perSign: 39, perSms: 2, vat: 21, demo: true },
     get session() { return load().session || null; },
     login(email) { const d = load(); d.session = { email, at: Date.now() }; save(d); },
     logout() { const d = load(); delete d.session; save(d); },
