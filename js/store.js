@@ -101,6 +101,11 @@
     doc(id) { return (load().docs || []).find(x => x.id === id) || null; },
     get contracts() { return load().contracts || []; },
     saveContract(c) { const d = load(); d.contracts = d.contracts || []; const i = d.contracts.findIndex(x => x.id === c.id); if (i < 0) d.contracts.unshift(c); else d.contracts[i] = c; return save(d); },
+    /* žádosti o podpis po telefonu: obchodník předvyplní údaje a pošle osobní odkaz */
+    get requests() { return load().requests || []; },
+    saveRequest(r) { const d = load(); d.requests = d.requests || []; const i = d.requests.findIndex(x => x.id === r.id); if (i < 0) d.requests.unshift(r); else d.requests[i] = r; return save(d); },
+    request(id) { return (load().requests || []).find(x => x.id === id) || null; },
+    reqUrl(r) { return new URL('podpis.html?d=' + encodeURIComponent(r.docId) + '&r=' + encodeURIComponent(r.id), location.href).href; },
     get session() { return load().session || null; },
     login(email) { const d = load(); d.session = { email, at: Date.now() }; save(d); },
     logout() { const d = load(); delete d.session; save(d); },

@@ -205,6 +205,38 @@
   table.list{width:100%;border-collapse:collapse;font-size:14px}
   .list th{text-align:left;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:12px 14px;border-bottom:1px solid var(--line)}
   .list td{padding:14px;border-bottom:1px solid var(--line2)}
+  .ph{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;align-items:start}
+  .ph h2{font-size:18px}
+  .ph .more{margin:4px 0 16px;border:1.5px solid var(--line2);border-radius:14px;padding:0 14px}
+  .ph .more summary{cursor:pointer;font-weight:700;font-size:14px;padding:12px 0;color:var(--ink2)}
+  .ph .more[open]{padding-bottom:4px}
+  .live{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--green)}
+  .live i{width:8px;height:8px;border-radius:50%;background:currentColor;animation:blink 1.3s infinite}
+  @keyframes blink{50%{opacity:.2}}
+  .who2{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-top:10px}
+  .who2 b{font-size:18px;display:block}.who2 small{color:var(--muted);font-size:13.5px}
+  .clock{text-align:right}.clock b{font-size:26px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .clock small{display:block;font-size:12px;color:var(--soft)}
+  .goal{height:6px;border-radius:6px;background:var(--line2);margin-top:12px;overflow:hidden}
+  .goal span{display:block;height:100%;background:var(--green);border-radius:6px;transition:width 1s linear}
+  .goal.late span{background:var(--amber)}
+  .tl{list-style:none;margin-top:18px;position:relative}
+  .tl li{display:flex;gap:12px;align-items:flex-start;padding:0 0 16px;position:relative;color:var(--soft)}
+  .tl li::before{content:"";position:absolute;left:11px;top:24px;bottom:0;width:2px;background:var(--line2)}
+  .tl li:last-child::before{display:none}
+  .tl .d{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);background:#fff;flex:none;display:grid;place-items:center;position:relative;z-index:1}
+  .tl .d svg{width:13px;height:13px}
+  .tl li.done{color:var(--ink)}.tl li.done .d{background:var(--green);border-color:var(--green);color:#fff}
+  .tl li.done::before{background:var(--green)}
+  .tl li.now{color:var(--ink)}.tl li.now .d{border-color:var(--green);box-shadow:0 0 0 4px rgba(36,88,200,.15)}
+  .tl li.now .d::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--green);animation:blink 1.3s infinite}
+  .tl b{display:block;font-size:14.5px}.tl small{font-size:12.5px;color:var(--soft)}
+  .sms{background:#eef1f5;border-radius:18px 18px 18px 6px;padding:12px 14px;font-size:13.5px;line-height:1.5;color:var(--ink2);margin-top:14px;word-break:break-word}
+  .sms a{color:var(--green)}
+  .say{margin-top:14px;border-left:3px solid var(--mint);padding:4px 0 4px 12px;font-size:13.5px;color:var(--muted);line-height:1.5}
+  .say b{color:var(--ink)}
+  .rowbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  @media(max-width:1100px){.ph{grid-template-columns:1fr}}
   .rowlink{cursor:pointer}.list td:nth-last-child(-n+2){white-space:nowrap}.rowlink:hover td{background:var(--hover)}
   .sigbox{margin-top:14px;background:#fbfcfe;border:1.5px dashed var(--line);border-radius:14px;padding:14px;display:grid;place-items:center;min-height:110px}
   .sigbox img{max-width:100%;max-height:110px}
@@ -248,6 +280,7 @@
   <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z M14 3v5h5 M9 13h6 M9 17h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-sign" viewBox="0 0 24 24"><path d="M3 17c3-.5 4-6 6-6s1 4 3 4 2.5-6 4.5-6c1.3 0 1.5 2.2 2.5 2.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M3 21h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
   <symbol id="i-firm" viewBox="0 0 24 24"><path d="M4 21V7l8-4 8 4v14 M9 21v-5h6v5 M8 10h.01 M12 10h.01 M16 10h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.5 3h3l1.5 4.5-2 1.5a11 11 0 0 0 6 6l1.5-2 4.5 1.5v3a2 2 0 0 1-2 2A17 17 0 0 1 4.5 5a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V4m0 0-4.5 4.5M12 4l4.5 4.5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -270,6 +303,7 @@
     <nav aria-label="Administrace"><ul class="menu" id="menu">
       <li><button data-view="home"><svg class="ic"><use href="#i-home"/></svg>Přehled</button></li>
       <li><button data-view="docs"><svg class="ic"><use href="#i-doc"/></svg>Dokumenty<span class="cnt" id="cntDocs" hidden></span></button></li>
+      <li><button data-view="phone"><svg class="ic"><use href="#i-phone"/></svg>Po telefonu</button></li>
       <li><button data-view="signed"><svg class="ic"><use href="#i-sign"/></svg>Podepsané smlouvy</button></li>
       <li><button data-view="firm"><svg class="ic"><use href="#i-firm"/></svg>Firma</button></li>
     </ul></nav>
@@ -324,13 +358,17 @@ function route(view,arg){
   const h=view+(arg?'/'+arg:'');if(location.hash.slice(1)!==h)history.pushState(null,'','#'+h);render();
 }
 addEventListener('popstate',render);
+/* živé změny z jiné záložky (zákazník podepisuje v ukázce ve vedlejší záložce) */
+addEventListener('storage',e=>{if(e.key!=='esig2')return;const v=(location.hash.slice(1)||'home').split('/')[0];
+  if(v==='phone')paintPhoneLive();else if(['home','signed','k'].includes(v))render();});
 function render(){
   if(!ES.company)return;
+  clearInterval(phTimer);
   const [view,arg]=(location.hash.slice(1)||'home').split('/');
   document.querySelectorAll('#menu button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.view===(view==='doc'?'docs':view==='k'?'signed':view)));
   document.querySelectorAll('#menu button[aria-current]').forEach(b=>b.setAttribute('aria-current','page'));
   paintMe();
-  ({home:vHome,docs:vDocs,doc:vDoc,signed:vSigned,k:vContract,firm:vFirm}[view]||vHome)(arg);
+  ({home:vHome,docs:vDocs,doc:vDoc,signed:vSigned,k:vContract,phone:vPhone,firm:vFirm}[view]||vHome)(arg);
   scrollTo(0,0);
 }
 
@@ -573,6 +611,96 @@ function vSigned(){
   <div class="card empty"><div class="art"><svg><use href="#i-sign"/></svg></div><h2>Zatím žádné podpisy</h2>
     <p>Jakmile zákazník podepíše smlouvu přes váš odkaz, uvidíte ji tady i se stavem platby. Kopie vám přijde e-mailem.</p>
     <div class="btns">${ES.docs.length?`<button class="btn" onclick="showLink('${ES.docs[0].id}')"><svg class="ic"><use href="#i-link"/></svg>Získat odkaz</button>`:`<button class="btn" onclick="route('doc')">Nahrát první dokument</button>`}</div></div>`}`;
+}
+
+/* ---------- prodej po telefonu ---------- */
+let phTimer=null,phReq=null;
+const mmss=ms=>{const t=Math.max(0,Math.floor(ms/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');};
+const PST={sent:'Odesláno',opened:'Otevřel odkaz',review:'Čte smlouvu',signing:'Podepisuje',signed:'Podepsáno'};
+function vPhone(rid){
+  const docs=ES.docs,c=ES.company;
+  if(!docs.length){main.innerHTML=`<div class="top"><div><h1>Prodej po telefonu</h1></div></div>
+    <div class="card empty"><div class="art"><svg><use href="#i-phone"/></svg></div><h2>Nejdřív nahrajte dokument</h2>
+    <p>Pak tady během hovoru zadáte jméno a telefon zákazníka a on smlouvu podepíše v mobilu, zatímco jste spolu na telefonu.</p>
+    <div class="btns"><button class="btn" onclick="route('doc')">Nahrát dokument</button></div></div>`;return;}
+  phReq=rid?ES.request(rid):null;
+  const reqs=ES.requests;
+  main.innerHTML=`<div class="top"><div><h1>Prodej po telefonu</h1><p class="sub">Během hovoru pošlete zákazníkovi SMS s odkazem. Údaje předvyplníte, on jen zkontroluje a podepíše.</p></div></div>
+  <div class="ph">
+    <section class="card"><h2>Nový podpis</h2>
+      <div class="field" style="margin-top:14px"><label class="lbl" for="pDoc">Smlouva</label>
+        <select class="inp" id="pDoc">${docs.map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join('')}</select></div>
+      <div class="field"><label class="lbl" for="pName">Jméno a příjmení zákazníka</label><input class="inp" id="pName" autocomplete="off" placeholder="Jan Novák"><p class="err" id="ePName" hidden>Zadejte jméno i příjmení.</p></div>
+      <div class="field"><label class="lbl" for="pTel">Mobil zákazníka</label><input class="inp" id="pTel" type="tel" inputmode="tel" autocomplete="off" placeholder="+420 777 123 456"><p class="err" id="ePTel" hidden>Zadejte číslo mobilu, alespoň 9 číslic.</p></div>
+      <div class="field"><label class="lbl" for="pMail">E-mail <span style="text-transform:none;letter-spacing:0;font-weight:500">· nepovinné, zákazník ho doplní</span></label><input class="inp" id="pMail" type="email" autocomplete="off" placeholder="jan@example.cz"><p class="err" id="ePMail" hidden>E-mail nevypadá správně.</p></div>
+      <details class="more" id="pMore"><summary>Další údaje, které už znáte</summary><div id="pExtra"></div></details>
+      <button class="btn" id="pSend" style="width:100%"><svg class="ic"><use href="#i-phone"/></svg>Poslat SMS s odkazem</button>
+    </section>
+    <section class="card" id="phStatus"></section>
+  </div>
+  ${reqs.length?`<section class="card" style="margin-top:20px;padding:8px 8px 0;overflow-x:auto"><table class="list"><thead><tr><th>Zákazník</th><th>Smlouva</th><th>Odesláno</th><th>Stav</th></tr></thead><tbody>
+    ${reqs.slice(0,20).map(r=>{const d=ES.doc(r.docId);return `<tr class="rowlink" tabindex="0" onclick="route('phone','${r.id}')" onkeydown="if(event.key==='Enter')route('phone','${r.id}')"><td><b>${esc(r.data.jmeno)}</b><br><small style="color:var(--soft)">${esc(r.data.telefon)}</small></td><td>${esc(d?d.name:'smazaný dokument')}</td><td>${new Date(r.createdAt).toLocaleString('cs-CZ',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}</td><td><span class="tag ${r.status==='signed'?'ok':'bl'}">${PST[r.status]}</span></td></tr>`}).join('')}
+  </tbody></table></section>`:''}`;
+  const paintExtra=()=>{const d=ES.doc($('#pDoc').value),all=ES.FIELDS.concat(d.custom||[]);
+    const ex=d.fields.map(k=>all.find(f=>f.key===k)).filter(f=>f&&!['jmeno','telefon','email'].includes(f.key));
+    $('#pMore').hidden=!ex.length;
+    $('#pExtra').innerHTML=ex.map(f=>`<div class="field"><label class="lbl" for="px_${f.key}">${esc(f.label)}</label><input class="inp" id="px_${f.key}" data-k="${f.key}" type="${f.type==='date'?'date':'text'}" autocomplete="off" placeholder="${esc(f.ph||'')}"></div>`).join('');};
+  if(phReq&&ES.doc(phReq.docId))$('#pDoc').value=phReq.docId;
+  $('#pDoc').onchange=paintExtra;paintExtra();
+  $('#pSend').onclick=()=>{
+    const n=$('#pName').value.trim(),t=$('#pTel').value.trim(),m=$('#pMail').value.trim();
+    const okN=n.split(/\s+/).length>=2,okT=ES.isPhone(t),okM=!m||ES.isEmail(m);
+    $('#ePName').hidden=!(!okN);$('#pName').classList.toggle('bad',!okN);
+    $('#ePTel').hidden=!(!okT);$('#pTel').classList.toggle('bad',!okT);
+    $('#ePMail').hidden=!(!okM);$('#pMail').classList.toggle('bad',!okM);
+    if(!okN||!okT||!okM)return;
+    const data={jmeno:n,telefon:t};if(m)data.email=m;
+    document.querySelectorAll('#pExtra input').forEach(i=>{if(i.value.trim())data[i.dataset.k]=i.value.trim();});
+    const r={id:ES.uid('r'),docId:$('#pDoc').value,data,createdAt:Date.now(),status:'sent',log:{sent:Date.now()},agent:c.contact.first+' '+c.contact.last};
+    ES.saveRequest(r);toast('SMS odeslána (ukázka)');route('phone',r.id);
+  };
+  paintPhoneLive();
+  phTimer=setInterval(tickPhone,1000);
+}
+function paintPhoneLive(){
+  const box=$('#phStatus');if(!box)return;
+  if(phReq)phReq=ES.request(phReq.id)||phReq;
+  const r=phReq,c=ES.company;
+  if(!r){box.innerHTML=`<h2>Jak to probíhá</h2>
+    <ol class="tl" style="margin-top:16px">
+      <li><span class="d">1</span><div><b>Zadáte jméno a mobil</b><small>Další údaje, které znáte, můžete předvyplnit.</small></div></li>
+      <li><span class="d">2</span><div><b>Zákazníkovi přijde SMS s odkazem</b><small>Otevře ji, aniž byste zavěšovali.</small></div></li>
+      <li><span class="d">3</span><div><b>Zkontroluje údaje a smlouvu</b><small>Tady vidíte živě, kde právě je.</small></div></li>
+      <li><span class="d">4</span><div><b>Podepíše prstem a potvrdí kódem z SMS</b><small>Smlouva přijde vám i jemu, platba se spáruje sama.</small></div></li>
+    </ol><p class="sub" style="margin-top:4px">Cíl: celý podpis do 15 minut, typicky zabere 3 až 5 minut.</p>`;return;}
+  const d=ES.doc(r.docId),url=ES.reqUrl(r),k=r.contractId&&ES.contracts.find(x=>x.id===r.contractId);
+  const L=r.log||{},at=t=>t?new Date(t).toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'';
+  const order=['sent','opened','review','signing','signed'],cur=order.indexOf(r.status);
+  const steps=[['sent','SMS s odkazem odeslána',`Na ${esc(r.data.telefon)}`],['opened','Zákazník otevřel odkaz','Kontroluje předvyplněné údaje'],
+    ['review','Čte smlouvu','Údaje má v hlavičce smlouvy'],['signing','Podepisuje','Prstem, pak kódem z SMS'],
+    ['signed','Podepsáno',k?`Smlouva ${esc(k.number)}`:'']];
+  if(k&&k.payment)steps.push(['paid',k.status==='paid'?'Zaplaceno':'Čeká na platbu',`${new Intl.NumberFormat('cs-CZ').format(k.payment.amount)} Kč, VS ${esc(k.payment.vs)}`]);
+  const li=([key,t,s],i)=>{const done=key==='paid'?k.status==='paid':i<=cur,now=key==='paid'?!done&&cur===4:i===cur+1;
+    const tm=key==='paid'?(k.payment.paidAt?at(k.payment.paidAt):''):at(L[key]);
+    return `<li class="${done?'done':now?'now':''}"><span class="d">${done?'<svg><use href="#i-check"/></svg>':''}</span><div><b>${t}</b><small>${s}${tm?' · '+tm:''}</small></div></li>`;};
+  const fin=r.status==='signed';
+  box.innerHTML=`${fin?'<span class="tag ok">Hotovo</span>':'<span class="live"><i></i>Sledujeme živě</span>'}
+    <div class="who2"><div><b>${esc(r.data.jmeno)}</b><small>${esc(d?d.name:'')}</small></div>
+      <div class="clock"><b id="phTime">${mmss((r.signedAt||Date.now())-r.createdAt)}</b><small>${fin?'od SMS k podpisu':'od odeslání SMS'}</small></div></div>
+    <div class="goal" id="phGoal"><span></span></div>
+    <ol class="tl">${steps.map(li).join('')}</ol>
+    ${fin?`<div class="rowbtns"><button class="btn" onclick="route('k','${r.contractId}')">Otevřít smlouvu</button><button class="btn line" onclick="route('phone')">Další zákazník</button></div>`:`
+    <div class="sms"><b>SMS od ${esc(c.name)}:</b> Dobrý den, posíláme vám k podpisu „${esc(d?d.name:'smlouvu')}“: <a href="${url}" target="_blank" rel="noopener">${esc(url)}</a> Podpis zabere asi 2 minuty.</div>
+    <p class="say">Řekněte zákazníkovi: <b>„Teď vám přišla SMS od ${esc(c.name.replace(/\.$/,''))}. Klikněte prosím na odkaz, údaje už tam máte vyplněné, jen je zkontrolujte.“</b></p>
+    <div class="rowbtns"><button class="btn sm line" id="phCopy">Kopírovat odkaz</button><a class="btn sm line" href="${url}" target="_blank" rel="noopener"><svg class="ic"><use href="#i-go"/></svg>Otevřít jako zákazník</a><button class="btn sm line" id="phResend">Poslat SMS znovu</button></div>`}`;
+  const cp=$('#phCopy');if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(url);toast('Odkaz zkopírován');}catch(e){toast(url);}};
+  const rs=$('#phResend');if(rs)rs.onclick=()=>toast('SMS odeslána znovu (ukázka)');
+  tickPhone();
+}
+function tickPhone(){
+  const r=phReq,el=$('#phTime'),g=$('#phGoal');if(!r||!el)return;
+  const ms=(r.signedAt||Date.now())-r.createdAt;el.textContent=mmss(ms);
+  g.querySelector('span').style.width=Math.min(100,ms/9000)+'%';g.classList.toggle('late',ms>15*60000);
 }
 
 /* ---------- detail smlouvy ---------- */

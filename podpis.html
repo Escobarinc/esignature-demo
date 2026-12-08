@@ -301,6 +301,8 @@
 const $=s=>document.querySelector(s), esc=ES.esc;
 const id=new URLSearchParams(location.search).get('d');
 const doc=id&&ES.doc(id), co=ES.company;
+const rid=new URLSearchParams(location.search).get('r');
+let req=rid?ES.request(rid):null; if(req&&req.docId!==id) req=null;
 let step=1, data={}, sig=null, contract=null, smsCode='', fileUrl=null;
 
 if(!doc||!co){
@@ -308,6 +310,20 @@ if(!doc||!co){
   if(id) $('#badText').textContent='Odkaz může být neúplný, nebo ho firma mezitím zrušila. Obraťte se prosím na firmu, která vám ho poslala. (V této ukázce odkaz funguje jen v prohlížeči, kde firma dokument vytvořila.)';
   $('#s0').classList.add('on');return;
 }
+if(req&&req.status==='signed'){
+  document.getElementById('steps').style.display='none';
+  $('#s0 h1').textContent='Smlouva už je podepsaná';
+  $('#s0 .ic').innerHTML='<svg><use href="#i-check"/></svg>';$('#s0 .ic').style.cssText='background:var(--ok-bg);color:var(--ok)';
+  $('#badText').textContent='Tento odkaz jste už použili. Podepsanou smlouvu najdete v e-mailu. S dotazy se obraťte na '+co.name.replace(/\.$/,'')+'.';
+  $('#docTitle').textContent=doc.name;$('#s0').classList.add('on');return;
+}
+/* stav pro obchodníka (sleduje ho živě v administraci) */
+const ORDER=['sent','opened','review','signing','signed'];
+function mark(st,extra){if(!req)return;const cur=ES.request(req.id)||req;
+  if(ORDER.indexOf(st)<=ORDER.indexOf(cur.status)&&!extra)return;
+  req=Object.assign(cur,{status:ORDER.indexOf(st)>ORDER.indexOf(cur.status)?st:cur.status,log:Object.assign({},cur.log,{[st]:(cur.log&&cur.log[st])||Date.now()})},extra||{});
+  ES.saveRequest(req);}
+mark('opened');
 document.title=doc.name+' – podpis – eSignature';
 $('#docTitle').textContent=doc.name;
 $('#forLine').innerHTML='Smlouvu vám posílá <b>'+esc(co.name)+'</b>';
@@ -329,6 +345,13 @@ $('#form').innerHTML=F.map(f=>{
   return `<div class="f${HALF.includes(f.key)?' half':''}" data-k="${f.key}"><label for="i_${f.key}">${esc(f.label)}${isReq(f)?'':' <i>nepovinné</i>'}</label>
     <div class="inp${suf?' has-suf':''}"><input id="i_${f.key}" name="${f.key}" type="${t}"${im}${f.ac?` autocomplete="${f.ac}"`:''}${f.ph?` placeholder="${esc(f.ph)}"`:''}${isReq(f)?' required':''}>${suf?'<span class="suf">Kč</span>':''}</div>
     <p class="err">${esc(ERR[f.key]||'Toto pole je povinné.')}</p>${HELP[f.key]?`<p class="help">${HELP[f.key]}</p>`:''}</div>`}).join('');
+if(req){
+  Object.entries(req.data||{}).forEach(([k,v])=>{const i=$('#i_'+k);if(i&&!i.readOnly)i.value=v;});
+  const note=document.createElement('div');note.className='note';note.style.margin='16px 0 0';
+  note.innerHTML='<svg><use href="#i-info"/></svg><span><b>'+esc(req.agent||co.name)+'</b> z '+esc(co.name)+' vám část údajů předvyplnil(a). Zkontrolujte je a doplňte, co chybí.</span>';
+  $('#form').before(note);
+  $('#h1').textContent='Zkontrolujte své údaje';
+}
 if(fixedAmt&&doc.fields.includes('castka')){const i=$('#i_castka');i.value=fixedAmt;i.readOnly=true;}
 
 const num=v=>+String(v||'').replace(/\s/g,'').replace(',','.');
@@ -401,8 +424,8 @@ function go(n){
   document.querySelectorAll('#steps li').forEach(li=>{const k=+li.dataset.n;li.classList.toggle('on',k===n);li.classList.toggle('done',k<n);
     if(k===n)li.setAttribute('aria-current','step');else li.removeAttribute('aria-current');});
   scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
-  if(n===2){$('#preview').innerHTML=contractHTML(false);}
-  if(n===3){$('#whoName').textContent=data.jmeno;requestAnimationFrame(fit);}
+  if(n===2){$('#preview').innerHTML=contractHTML(false);mark('review');}
+  if(n===3){$('#whoName').textContent=data.jmeno;requestAnimationFrame(fit);mark('signing');}
 }
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>go(+b.dataset.back));
 
@@ -474,7 +497,9 @@ function finish(){
   contract={id:ES.uid('k'),number,vs,docId:doc.id,docName:doc.name,data:{...data},signedAt:Date.now(),sig:sig.img,
     audit:{device:sig.device,strokes:sig.strokes,points:sig.points,ms:sig.ms,phoneVerified:true,ua:navigator.userAgent.slice(0,160)},
     status:'signed',payment:payNext&&amt>0?{amount:amt,account:co.account,vs,paidAt:null}:null,next:doc.next.type};
+  if(req)contract.requestId=req.id;
   ES.saveContract(contract);
+  mark('signed',{contractId:contract.id,signedAt:contract.signedAt});
   $('#okLead').textContent='Děkujeme, '+data.jmeno.split(' ')[0]+'. Smlouva je platná a uložená.';
   $('#facts').innerHTML=`<div><small>Číslo smlouvy</small><b>${esc(number)}</b></div><div><small>Podepsáno</small><b>${new Date(contract.signedAt).toLocaleString('cs-CZ',{day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'})}</b></div><div><small>Ověřeno</small><b>SMS kódem</b></div>`;
   $('#sentLine').innerHTML=`Podepsanou smlouvu jsme poslali na <b>${esc(data.email)}</b>. Kopii dostala i firma ${esc(co.name)}${/\.$/.test(co.name)?'':'.'}`;
